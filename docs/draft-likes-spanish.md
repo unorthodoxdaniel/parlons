@@ -10,7 +10,7 @@ Local preview: http://localhost:4322. Its `.env` sets `PUBLIC_DRAFT_PREVIEW=true
 
 The preview contains 20 question ideas in English, French and Spanish, with illustrative counts. Likes are held only in memory and reset on reload. They never call the production voting API. Practice history and prompt hiding are disabled in fixture mode. The page explicitly labels the counts as local samples.
 
-Try the Ambition theme: like the Spanish question to change 12 to 13, switch practice language to English to see the same liked state, then undo. FR / EN changes interface text independently of Spanish practice.
+Try the Ambition theme: like the Spanish question to change 12 to 13, switch practice language to English to see the same liked state, then undo. FR / EN / ES changes interface text independently of the practice language.
 
 ## Likes implementation
 
@@ -24,15 +24,24 @@ Try the Ambition theme: like the Spanish question to change 12 to 13, switch pra
 ## Spanish pilot
 
 - 20 Spanish adaptations in `docs/spanish-pilot.csv`, covering a sample of the new subjects. This is a pilot, not a translation of the entire 765-row bank.
-- Neutral Spanish with an usted register where the question addresses the speaker. Spanish is a practice language, not a third interface language.
+- Neutral Spanish with an usted register where the question addresses the speaker. Spanish is available as both a practice language and an interface language; these are independent choices.
 - Draft selector, persisted preference, Spanish browser-language fallback and `lang="es"` prompt markup are implemented. Generic theme filtering/timers continue to work with language codes.
 - Draft SQL inserts the pilot and links each adaptation to its existing bilingual idea. Existing English and French rows are preserved.
+
+## Spanish interface
+
+- Added ES beside FR and EN. Explicit choice persists under `parlons:ui-lang`; `es` and regional variants select Spanish on first visit when there is no saved choice.
+- All 165 interface keys are translated, including controls, timers, likes, account/authentication messages, suggestions and privacy copy; all 29 theme labels are translated too.
+- The existing minimal rendering approach now emits three language spans, with CSS selecting the active one. The pre-paint bootstrap updates both `<html lang>` and `data-ui-lang`; no localisation dependency was added.
+- Interface changes never change practice language or the selected question. Dropdowns relabel independently, including random theme and spontaneous preparation.
+- Browser checks passed for ES selection, unchanged Spanish prompt after switching interface, persisted Spanish on reload, French practice under the Spanish interface, translated sign-in/suggestion pages, and mobile layout without horizontal overflow. All three language buttons retain 44×44px hit areas.
+- Added tests for Spanish/regional browser preference, saved choices, blocked storage and exact key parity across English, French and Spanish.
 
 ## Database scripts and tests
 
 All new database scripts live in `supabase/drafts/`, outside the automatically applied migration directory. In an isolated development database, apply `likes.sql`, then `idea-members.sql`, then `spanish.sql`. They are not a production rollout instruction.
 
-`npm test` passes 31 tests. Build passes with local fixture mode. `scripts/check-draft-likes.mjs` runs a disposable PostgreSQL check using PGlite installed outside the app:
+`npm test` passes 33 tests. Build passes with local fixture mode. `scripts/check-draft-likes.mjs` runs a disposable PostgreSQL check using PGlite installed outside the app:
 
 ```sh
 DRAFT_PGLITE_MODULE=/absolute/path/to/@electric-sql/pglite/dist/index.js node scripts/check-draft-likes.mjs
