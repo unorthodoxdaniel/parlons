@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title = 'Parlons',
-  description = 'Speaking prompts for language practice. Sujets pour pratiquer l’oral.',
+  description = 'Speaking prompts for language practice. Sujets pour pratiquer l’oral. Preguntas para practicar la expresión oral.',
 } = Astro.props;
 ---
 
@@ -28,7 +28,7 @@ const {
     )}
 
     <!-- Interface language: a saved explicit choice wins; otherwise fr / fr-* in
-         the browser's preferred language means French, anything else English.
+         the browser's preferred language means French, es / es-* means Spanish; otherwise English.
          Runs before first paint so the page never flashes the wrong language. -->
     <script is:inline>
       (function () {
@@ -38,9 +38,9 @@ const {
           ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         var lang;
         try { lang = localStorage.getItem('parlons:ui-lang'); } catch (e) {}
-        if (lang !== 'fr' && lang !== 'en') {
+        if (lang !== 'fr' && lang !== 'en' && lang !== 'es') {
           var preferred = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-          lang = /^fr(-|$)/i.test(preferred) ? 'fr' : 'en';
+          lang = /^fr(-|$)/i.test(preferred) ? 'fr' : /^es(-|$)/i.test(preferred) ? 'es' : 'en';
         }
         document.documentElement.dataset.uiLang = lang;
         document.documentElement.lang = lang;

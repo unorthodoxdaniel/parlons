@@ -27,7 +27,7 @@ import {
         <label for="practice-language" class="eyebrow"><T k="practiceLanguage" /></label>
         <div class="select">
           <select id="practice-language" data-setting="practiceLang" autocomplete="off">
-            <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage}>{ui.en.chooseLanguage}</option>
+            <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage} data-es={ui.es.chooseLanguage}>{ui.en.chooseLanguage}</option>
             {PRACTICE_LANGUAGES.map((option) => (
               <option value={option.value} lang={option.value}>{option.label}</option>
             ))}
@@ -39,7 +39,7 @@ import {
         <label for="theme" class="eyebrow"><T k="theme" /></label>
         <div class="select">
           <select id="theme" data-setting="theme" autocomplete="off">
-            <option value={RANDOM_THEME} data-en={ui.en.themeRandom} data-fr={ui.fr.themeRandom} selected>{ui.en.themeRandom}</option>
+            <option value={RANDOM_THEME} data-en={ui.en.themeRandom} data-fr={ui.fr.themeRandom} data-es={ui.es.themeRandom} selected>{ui.en.themeRandom}</option>
           </select>
         </div>
       </div>
@@ -49,7 +49,7 @@ import {
         <div class="select">
           <select id="preparation" data-setting="preparationSeconds" autocomplete="off">
             {PREPARATION_SECONDS.map((seconds) => (
-              <option value={seconds} selected={seconds === DEFAULTS.preparationSeconds} data-en={seconds === 0 ? ui.en.spontaneous : undefined} data-fr={seconds === 0 ? ui.fr.spontaneous : undefined}>
+              <option value={seconds} selected={seconds === DEFAULTS.preparationSeconds} data-en={seconds === 0 ? ui.en.spontaneous : undefined} data-fr={seconds === 0 ? ui.fr.spontaneous : undefined} data-es={seconds === 0 ? ui.es.spontaneous : undefined}>
                 {seconds === 0 ? ui.en.spontaneous : formatDuration(seconds)}
               </option>
             ))}
@@ -227,7 +227,8 @@ import {
   const themeSelect = $<HTMLSelectElement>('theme');
 
   function uiLang() {
-    return document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en';
+    const lang = document.documentElement.dataset.uiLang;
+    return lang === 'fr' || lang === 'es' ? lang : 'en';
   }
 
   const practiceStorageKey='parlons:practice-lang';
@@ -421,7 +422,7 @@ import {
 
   // --- Controls -----------------------------------------------------------
 
-  // <option> can't hold markup, so translated options carry data-en / data-fr
+  // <option> can't hold markup, so translated options carry data-en / data-fr / data-es
   // and are relabelled whenever the interface language changes.
   function labelOptions() {
     const lang = uiLang();
@@ -438,6 +439,7 @@ import {
       option.dataset.dbTheme = '';
       option.dataset.en = names.en;
       option.dataset.fr = names.fr;
+      option.dataset.es = names.es;
       themeSelect.append(option);
     }
     themeSelect.value = state.theme;

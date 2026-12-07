@@ -1,5 +1,5 @@
 // Interface strings. This is the interface language only; it is independent of
-// the language being practised. Add keys to both languages.
+// the language being practised. Add keys to every interface language.
 import { expansionThemeNames } from './expansion-themes';
 
 const en = {
@@ -354,7 +354,176 @@ const fr: Record<keyof typeof en, string> = {
   noScript: 'Active JavaScript pour utiliser la roulette et les minuteurs.',
 };
 
-export const ui = { en, fr };
+const es: Record<keyof typeof en, string> = {
+  privacy: 'Privacidad',
+  privacyHeading: 'Tu privacidad',
+  privacyUpdated: 'Última actualización: 21 de octubre de 2026',
+  privacyIntro: 'Parlons te ayuda a practicar la expresión oral. Puedes usar las preguntas y los temporizadores sin una cuenta. Este aviso explica cómo tratamos la información cuando practicas, inicias sesión o propones una idea.',
+  privacyContactHeading: 'Cómo contactar',
+  privacyContact: 'Parlons es un proyecto independiente gestionado por Daniel Abudu. Si tienes preguntas sobre tus datos o este aviso, contacta con:',
+  privacyAccountHeading: 'Tu cuenta',
+  privacyAccount: 'Si inicias sesión, Supabase guarda tu dirección de correo electrónico, tu identificador de cuenta y los datos de autenticación para reconocerte y proteger el acceso a tus datos. El inicio de sesión con Google también proporciona datos básicos del perfil, que pueden incluir tu nombre y foto. Los usamos para acceder a la cuenta, no para publicidad. Iniciar sesión con Google no da a Parlons acceso a tus mensajes de Gmail ni a tus archivos de Google Drive.',
+  privacyPracticeHeading: 'Tu práctica',
+  privacyPractice: 'Si inicias sesión, guardamos las sesiones completadas: la pregunta, la fecha, los ajustes de los temporizadores y el tiempo que has hablado. También guardamos las preguntas que ocultas. Así puedes consultar y repetir sesiones y evitar las preguntas ocultas. Si marcas una pregunta con Me gusta, guardamos tu elección para la misma idea en todas sus versiones lingüísticas. El total es público, pero otras personas no pueden ver quién ha marcado la pregunta. Puedes retirar tu Me gusta. Parlons no accede al micrófono, no graba tu voz, no transcribe lo que dices ni envía archivos de audio.',
+  privacyBrowserHeading: 'Información en tu navegador',
+  privacyBrowser: 'Tu navegador recuerda el idioma de la interfaz, el idioma de práctica y el tema visual en el almacenamiento local. También guarda las credenciales de la sesión para mantenerla iniciada. El almacenamiento temporal de la pestaña conserva los borradores de sugerencias y, cuando corresponde, una solicitud para ocultar una pregunta tras iniciar sesión. Puedes borrar estos datos desde los ajustes del navegador; esto puede cerrar la sesión o restablecer tus preferencias. No elimina los datos de tu cuenta en el servidor.',
+  privacySuggestionsHeading: 'Las ideas que envías',
+  privacySuggestions: 'Las sugerencias son opcionales y no requieren una cuenta. Guardamos la idea, su tipo, el idioma y el tema elegidos, un identificador de envío, la fecha y las notas de revisión en una hoja privada de Google. El envío no incluye tu cuenta ni tu correo electrónico, y tu dirección IP no se transmite a la hoja. Evita los datos personales o sensibles. Las ideas se revisan manualmente y pueden servir para mejorar Parlons; enviarlas no las publica automáticamente. Se conservan para su revisión y los desarrollos posteriores; actualmente no se eliminan automáticamente. Son independientes de tu cuenta: eliminarla no elimina las sugerencias.',
+  privacySecurityHeading: 'Alojamiento y protección contra el spam',
+  privacySecurity: 'Cloudflare aloja Parlons y proporciona seguridad y verificaciones contra el spam mediante Turnstile cuando están activadas. Cloudflare y Supabase procesan información técnica, como direcciones IP, horas de las solicitudes y datos del navegador, para ofrecer y proteger sus servicios. Al enviar una sugerencia, tu IP se utiliza para limitar los intentos y verificar Turnstile. La aplicación no registra deliberadamente el contenido de las sugerencias ni las credenciales de inicio de sesión.',
+  privacyProvidersHeading: 'Servicios que utilizamos',
+  privacyProviders: 'Supabase proporciona la autenticación y la base de datos. Cloudflare proporciona el alojamiento y la seguridad. Google permite iniciar sesión de forma opcional y aloja la bandeja privada de sugerencias mediante Sheets y Apps Script. Namecheap envía los correos de acceso. Si escribes a nuestra dirección de asistencia, tu mensaje se gestiona mediante Gmail. Estos proveedores pueden procesar datos fuera de tu país. Umami Cloud mide la audiencia con una configuración compartida con Niel Parle, distinguiendo el tráfico por nombre de host. No vendemos tus datos personales y Parlons no integra publicidad.',
+  privacyProviderLinks: 'Información de los proveedores:',
+  privacyRetentionHeading: 'Conservación y eliminación',
+  privacyRetention: 'Los datos de la cuenta y el historial se conservan mientras exista tu cuenta, salvo que elimines sesiones concretas. Puedes volver a mostrar preguntas ocultas o eliminar tu cuenta desde Tu práctica. Al eliminar la cuenta correctamente, se borran la cuenta activa, el historial, las preferencias de preguntas ocultas y tus Me gusta. Pueden quedar copias temporales en las copias de seguridad y los registros de los proveedores, según sus políticas de conservación; eliminar la cuenta no borra esas copias inmediatamente. Iniciar sesión de nuevo puede crear otra cuenta.',
+  privacyRequestsHeading: 'Tus opciones y solicitudes',
+  privacyRequests: 'Puedes practicar sin iniciar sesión. Crear una cuenta no te suscribe a un boletín. Para acceder a tus datos, corregirlos, obtener una copia o solicitar una eliminación que no puedas realizar en la aplicación, escríbenos. Podemos necesitar verificar que la cuenta te pertenece. Para localizar una sugerencia anónima, indica su texto y la fecha aproximada de envío. Según dónde vivas, también puedes tener derecho a oponerte al tratamiento, solicitar su limitación y contactar con la autoridad local de protección de datos.',
+  privacyChangesHeading: 'Cambios en este aviso',
+  privacyChanges: 'Actualizaremos esta página cuando cambie la forma en que Parlons trata la información. La fecha indicada arriba identifica la última versión.',
+  deleteAccount: 'Eliminar mi cuenta',
+  deleteAccountNote: 'Elimina definitivamente tu cuenta, tu historial, tus preferencias de preguntas ocultas y tus Me gusta. Esta acción no se puede deshacer. Podrás seguir practicando sin una cuenta.',
+  deleteAccountConfirm: 'Eliminar mi cuenta definitivamente',
+  deleteAccountCancel: 'Conservar mi cuenta',
+  deleteAccountBusy: 'Eliminando tu cuenta…',
+  deleteAccountError: 'No se pudo confirmar la eliminación. Inténtalo de nuevo. Si se ha cerrado la sesión, vuelve a iniciarla para comprobar tu cuenta.',
+  deleteAccountSuccess: 'Tu cuenta se ha eliminado. Puedes seguir practicando sin iniciar sesión.',
+  suggestVerification: 'Completa la verificación contra el spam y envía tu idea.',
+  suggestUnavailable: 'Las sugerencias aún no están disponibles. Tu borrador sigue aquí; inténtalo más tarde.',
+  suggestWebsite: 'Sitio web',
+  suggestNoScript: 'Activa JavaScript para enviar una sugerencia.',
+  suggest: 'Proponer una idea →',
+  suggestHeading: '¿Qué te gustaría proponer?',
+  suggestIntro: 'Una función que te resulte útil o una pregunta que te gustaría practicar.',
+  suggestFeature: 'Función',
+  suggestPrompt: 'Pregunta o tema de práctica',
+  suggestType: 'Tipo de idea',
+  suggestText: 'Tu idea',
+  suggestHint: 'Entre 10 y 2000 caracteres. Evita los datos personales o sensibles.',
+  suggestLanguage: 'Idioma de práctica',
+  suggestTheme: 'Tema (opcional)',
+  suggestAnyTheme: 'Sin tema',
+  suggestChooseLanguage: 'Elige un idioma',
+  suggestSend: 'Enviar sugerencia →',
+  suggestSending: 'Enviando tu sugerencia…',
+  suggestSuccess: 'Gracias. Tu idea se ha enviado para su revisión.',
+  suggestReview: 'Las sugerencias son privadas y el equipo de Parlons las revisa. Las preguntas nunca se publican automáticamente. No necesitas una cuenta.',
+  suggestError: 'No se pudo enviar tu idea. Tu borrador sigue aquí; inténtalo de nuevo.',
+  suggestLimit: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+  suggestInvalid: 'Escribe una idea de entre 10 y 2000 caracteres y elige un idioma de práctica si propones una pregunta.',
+  suggestLoadError: 'No se pudieron cargar los idiomas y los temas. Recarga la página para intentarlo de nuevo.',
+  suggestAnother: 'Proponer otra idea →',
+  darkMode: 'Modo oscuro',
+  shortcutHints: 'Espacio: otra pregunta · Intro: preparar / empezar',
+  practiseAgain: 'Practicar de nuevo →',
+  replayLoading: 'Recuperando la pregunta y los tiempos…',
+  replayError: 'No se pudo recuperar esta sesión. Inténtalo de nuevo o elige otra pregunta.',
+  replayUnavailable: 'Esta sesión o su pregunta no está disponible para esta cuenta.',
+  replayReady: 'Todo listo para otro intento. La sesión anterior sigue en tu historial.',
+  account: 'Tu práctica →',
+  accountHeading: 'Tu práctica',
+  signedInAs: 'Sesión iniciada con',
+  historyHeading: 'Historial de práctica',
+  hiddenHeading: 'Preguntas ocultas',
+  historyEmpty: 'Aún no has completado ninguna sesión.',
+  hiddenEmpty: 'No hay preguntas ocultas.',
+  privateError: 'No se pudieron cargar los datos de tu cuenta. Inténtalo de nuevo.',
+  hidePrompt: 'No volver a mostrar esta pregunta',
+  hideInvite: 'Inicia sesión para recordar las preguntas que prefieres evitar.',
+  hiddenSuccess: 'Esta pregunta no aparecerá en los próximos sorteos.',
+  hideError: 'No se pudo ocultar esta pregunta. Inténtalo de nuevo.',
+  historySaved: 'Sesión guardada en tu historial.',
+  historySaving: 'Guardando tu sesión…',
+  historyError: 'No se pudo guardar la sesión. Inténtalo de nuevo antes de salir de la página.',
+  saveRetry: 'Volver a guardar →',
+  historyInvite: 'Inicia sesión para guardar tus próximas sesiones y recordar las preguntas que prefieres evitar.',
+  restorePrompt: 'Volver a mostrar →',
+  deleteSession: 'Eliminar sesión →',
+  spokenTime: 'Tiempo de habla',
+  privateLoading: 'Cargando tu cuenta…',
+  hiddenLoading: 'Cargando tus preferencias…',
+  allHidden: 'No hay preguntas disponibles con estos ajustes. Cambia de tema o recupera preguntas ocultas desde tu cuenta.',
+  intentExpired: 'La solicitud para ocultar la pregunta ha caducado. Vuelve a la práctica y elige otra pregunta.',
+  intentContinue: 'Continuar con esta pregunta →',
+  historyMore: 'Cargar más →',
+  tagline: 'Preguntas para hablar',
+  authCaptcha: 'Completa la verificación antes de solicitar un código.',
+  signIn: 'Iniciar sesión →',
+  signOut: 'Cerrar sesión',
+  authHeading: 'Haz espacio para tu práctica.',
+  authIntro: 'Inicia sesión o crea una cuenta. Siempre puedes practicar sin una.',
+  email: 'Correo electrónico',
+  sendCode: 'Enviar un código →',
+  code: 'Código del correo',
+  verifyCode: 'Iniciar sesión →',
+  codeSent: 'Si esta dirección permite iniciar sesión, se ha enviado un código. Revisa tu bandeja de entrada y la carpeta de spam.',
+  codeHint: 'Introduce el código que has recibido por correo.',
+  authError: 'No se pudo completar el inicio de sesión. Inténtalo en un momento.',
+  codeError: 'El código no es válido o ha caducado. Solicita otro.',
+  authSuccess: 'Has iniciado sesión.',
+  authBusy: 'Un momento…',
+  resendCode: 'Enviar otro código →',
+  changeEmail: 'Usar otro correo →',
+  authGoogle: 'Continuar con Google →',
+  authApple: 'Continuar con Apple →',
+  authAnonymous: 'Continuar sin iniciar sesión →',
+  authCallback: 'Completando el inicio de sesión…',
+  authCallbackError: 'El enlace no es válido o ha caducado. Vuelve a iniciar sesión.',
+  authInvalidEmail: 'Introduce una dirección de correo válida.',
+  authInvalidCode: 'Introduce el código de entre 6 y 10 dígitos que has recibido por correo.',
+  signOutError: 'No se pudo cerrar la sesión. Inténtalo de nuevo.',
+  signedIn: 'Sesión iniciada',
+  resendWait: 'Espera un minuto antes de solicitar otro código.',
+  headline: 'Hablemos.',
+  interfaceLanguage: 'Idioma de la interfaz',
+  stageHeading: 'Tu pregunta',
+  promptNew: 'Nueva',
+  likePrompt: 'Me gusta esta pregunta',
+  unlikePrompt: 'Me gusta · Deshacer',
+  likeSignIn: 'Inicia sesión para dar Me gusta →',
+  likeSingular: 'persona ha indicado que le gusta esta pregunta',
+  likePlural: 'personas han indicado que les gusta esta pregunta',
+  likeError: 'No se pudieron actualizar los Me gusta. Inténtalo de nuevo.',
+  likesPreview: 'Vista previa local · cifras de ejemplo · no se guarda nada',
+  settingsHeading: 'Ajustes',
+  practiceLanguage: 'Idioma de práctica',
+  theme: 'Tema',
+  themeRandom: 'Al azar',
+  preparationTime: 'Tiempo de preparación',
+  speakingTime: 'Tiempo para hablar',
+  spontaneous: 'Sin preparación',
+  placeholder: 'Aún no hay ninguna pregunta. Gira la ruleta para elegir una.',
+  loading: 'Cargando preguntas…',
+  loadError: 'No se pudieron cargar las preguntas. Inténtalo en un momento.',
+  retry: 'Intentar de nuevo',
+  empty: 'Aún no hay preguntas.',
+  noMatch: 'Aún no hay preguntas para este idioma y tema. Prueba Al azar u otro tema.',
+  cleared: 'Los ajustes han cambiado y la pregunta se ha retirado. Gira la ruleta para elegir otra.',
+  spin: 'Girar la ruleta →',
+  spinAgain: 'Otra pregunta →',
+  prepare: 'Preparar →',
+  startSpeaking: 'Empezar a hablar →',
+  preparation: 'Preparación',
+  ready: '¿Listo para hablar?',
+  speaking: 'Habla',
+  finished: 'Sesión completada',
+  pause: 'Pausar',
+  cancelSession: 'Cancelar',
+  resume: 'Reanudar',
+  skip: 'Omitir preparación →',
+  finish: 'Terminar antes →',
+  another: 'Otra pregunta →',
+  paused: 'En pausa',
+  soundOff: 'Sonido desactivado',
+  soundOn: 'Sonido activado',
+  soundError: 'El sonido no está disponible. Intenta activarlo de nuevo.',
+  completeNote: 'Has dedicado tiempo a hablar. Sigue así.',
+  chooseLanguage: 'Elige un idioma',
+  needsLanguage: 'Elige tu idioma de práctica y gira la ruleta.',
+  noScript: 'Activa JavaScript para usar la ruleta y los temporizadores.',
+};
+
+export const ui = { en, fr, es };
+export type UiLanguage = keyof typeof ui;
 export type UiKey = keyof typeof en;
 
 // Theme names are presentation only. The database keys (themes.key) are
@@ -362,27 +531,30 @@ export type UiKey = keyof typeof en;
 const themeNames = {
   en: { 'video-games': 'Games', 'films-series': 'Films and series', technology: 'Technology', work: 'Work', travel: 'Travel', 'everyday-life': 'Everyday life', relationships: 'Relationships', culture: 'Culture', society: 'Society', memories: 'Memories', learning: 'Learning', imagination: 'Imagination' } as Record<string, string>,
   fr: { 'video-games': 'Jeux vidéo', 'films-series': 'Films et séries', technology: 'Technologie', work: 'Travail', travel: 'Voyage', 'everyday-life': 'Vie quotidienne', relationships: 'Relations', culture: 'Culture', society: 'Société', memories: 'Souvenirs', learning: 'Apprentissage', imagination: 'Imagination' } as Record<string, string>,
+  es: { 'video-games': 'Videojuegos', 'films-series': 'Cine y series', technology: 'Tecnología', work: 'Trabajo', travel: 'Viajes', 'everyday-life': 'Vida cotidiana', relationships: 'Relaciones', culture: 'Cultura', society: 'Sociedad', memories: 'Recuerdos', learning: 'Aprendizaje', imagination: 'Imaginación', 'city-life': 'Vida urbana', 'migration-belonging': 'Migración y pertenencia', ambition: 'Ambición', 'sleep-rest': 'Sueño y descanso', 'time-availability': 'Tiempo y disponibilidad', 'attention-information': 'Atención e información', 'unwritten-rules': 'Reglas no escritas', family: 'Familia', 'money-status': 'Dinero y estatus', privacy: 'Privacidad', fairness: 'Justicia y equidad', 'luck-merit': 'Suerte y mérito', possessions: 'Objetos y propiedad', 'sport-competition': 'Deporte y competición', expertise: 'Conocimiento y experiencia', 'rituals-celebrations': 'Rituales y celebraciones', animals: 'Animales' } as Record<string, string>,
 };
 
 export function themeName(key: string, fallback: string) {
   return {
     en: themeNames.en[key] ?? expansionThemeNames.en[key as keyof typeof expansionThemeNames.en] ?? fallback,
     fr: themeNames.fr[key] ?? expansionThemeNames.fr[key as keyof typeof expansionThemeNames.fr] ?? fallback,
+    es: themeNames.es[key] ?? fallback,
   };
 }
 
-// Markup for text shown in both interface languages (same shape as T.astro),
+// Markup for text shown in all interface languages (same shape as T.astro),
 // for text the page script writes at runtime. Inputs are static or escaped.
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-export function bilingual(text: { en: string; fr: string }) {
+export function bilingual(text: Record<UiLanguage, string>) {
   return (
     `<span class="ui" lang="en">${escapeHtml(text.en)}</span>` +
-    `<span class="ui" lang="fr">${escapeHtml(text.fr)}</span>`
+    `<span class="ui" lang="fr">${escapeHtml(text.fr)}</span>` +
+    `<span class="ui" lang="es">${escapeHtml(text.es)}</span>`
   );
 }
 
 export function t(key: UiKey) {
-  return bilingual({ en: ui.en[key], fr: ui.fr[key] });
+  return bilingual({ en: ui.en[key], fr: ui.fr[key], es: ui.es[key] });
 }

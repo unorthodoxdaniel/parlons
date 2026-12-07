@@ -60,7 +60,7 @@ import {PUBLIC_SUGGESTIONS_TURNSTILE_SITE_KEY} from 'astro:env/client';
   let themes: {id:number;key:string;name:string}[] = [];
   let message: UiKey | null = null;
   const kind = () => (form.elements.namedItem('kind') as RadioNodeList).value;
-  const locale = () => document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en';
+  const locale = () => { const lang = document.documentElement.dataset.uiLang; return lang === 'fr' || lang === 'es' ? lang : 'en'; };
   function say(key: UiKey | null) { message = key; status.innerHTML = key ? t(key) : ''; }
   function update() {
     const prompt = kind() === 'prompt';
