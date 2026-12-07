@@ -1,6 +1,6 @@
 # Further conversation sets: fresh angles
 
-7 December 2026. **136 additional French review drafts: eight per set across 17 sets.** The first nine develop the vocabulary-led subjects; eight further sets explore subjects beyond that list. These extend the first [conversation and vocabulary draft](prompt-bank-conversation-learning-review.md). Existing prefixes continue its sequences; AT continues after the two alternatives AT13–AT14. New sets have their own prefixes. Not imported or published.
+7 December 2026. **136 additional French review drafts: eight per set across 17 sets.** The first nine develop the vocabulary-led subjects; eight further sets explore subjects beyond that list. These extend the first [conversation and vocabulary draft](prompt-bank-conversation-learning-review.md). Existing prefixes continue its sequences; AT continues after the two alternatives AT13–AT14. New sets have their own prefixes. All 136 questions were published in French and English on 7 December 2026; see the [release record](prompt-bank-december-release.md).
 
 Focus: new situations and different underlying questions. The earlier suggestions and today's vocabulary are starting points; neither limits the subjects explored here. The sets are editorial groupings and may become dedicated themes. Use vous, concise setups and natural vocabulary. No requirement to fit every target into this batch: the first draft already covers the vocabulary list. The questions leave room for lived experience, disagreement and invented examples.
 

@@ -1,6 +1,6 @@
 # Conversation and vocabulary: French review draft
 
-Drafted 7 December 2026. **146 French candidate prompts, in 12 editorial sections (144 main prompts and two alternatives). Not imported or published.** IDs are review identifiers, not database IDs. French comes first for vocabulary and wording review; adapt approved selections into natural English before preparing a bilingual import.
+Drafted 7 December 2026. **146 French candidate prompts, in 12 editorial sections (144 main prompts and two alternatives). Original review snapshot.** The 144 main questions were published in French and English on 7 December 2026; AT13–AT14 remain alternatives. See [release record](prompt-bank-december-release.md). IDs are review identifiers, not database IDs. French was reviewed first; final bilingual wording is in the release CSV.
 
 ## Editorial approach
 
@@ -333,7 +333,7 @@ Suggested opening selection for a discussion-led batch: UR01, UR02, UR04, UR09, 
 
 ## UI draft: New / Nouveau
 
-Implemented locally as a first version; not deployed. The label uses the existing creation timestamp and the fixed 30-day window below.
+Published on 7 December 2026. The label uses the existing creation timestamp and the fixed 30-day window below.
 
 - Put a small text label beside the theme in the existing prompt metadata row: `SOCIETY · NEW` / `SOCIÉTÉ · NOUVEAU`. Use the current `.meta` typography and ink colour, with no pill, icon or animation. The word makes the state understandable without colour.
 - Define “new” as **added to Parlons within the last 30 days**, not “unseen by this person”. A refresh, sign-in or repeat draw must not reset the period. The interface language controls the label, independently of the question's practice language.
