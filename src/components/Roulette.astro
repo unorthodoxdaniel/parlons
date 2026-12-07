@@ -112,6 +112,7 @@ import {
 <script>
   import {authClient} from '../lib/auth-client';
   import {LIKE_RETURN_KEY} from '../lib/auth-return';
+  import {PRACTICE_SETTINGS_KEY, parsePracticeSettings, savePracticeSettings} from '../lib/practice-settings';
   import {hidePrompt, hiddenPromptIds} from '../lib/practice-data';
   import {INTENT_KEY, parseIntent, spokenMilliseconds, replaySettings, validSessionId} from '../lib/practice-rules';
   import { SessionSound } from '../lib/sound';
@@ -120,7 +121,6 @@ import {
   import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from 'astro:env/client';
   import { bilingual, t, themeName, type UiKey } from '../i18n/ui';
   import {
-    DEFAULTS,
     RANDOM_THEME,
     eligiblePrompts,
     initialPracticeLanguage,
@@ -233,7 +233,8 @@ import {
   const practiceStorageKey='parlons:practice-lang';
   let savedPracticeLanguage: string | null=null;
   try {savedPracticeLanguage=localStorage.getItem(practiceStorageKey);}catch{}
-  // Durations stay in memory; the explicit practice-language choice persists.
+  let savedSettings=parsePracticeSettings(null);
+  try {savedSettings=parsePracticeSettings(localStorage.getItem(PRACTICE_SETTINGS_KEY));}catch{}
 
   const state = {
     load: 'loading' as 'loading' | 'ready' | 'error',
@@ -242,9 +243,9 @@ import {
     // Browser fallback is independent of the interface-language switch.
     practiceLang: initialPracticeLanguage(savedPracticeLanguage, navigator.languages?.length ? navigator.languages : [navigator.language]),
 
-    theme: DEFAULTS.theme,
-    preparationSeconds: DEFAULTS.preparationSeconds,
-    speakingSeconds: DEFAULTS.speakingSeconds,
+    theme: savedSettings.theme,
+    preparationSeconds: savedSettings.preparationSeconds,
+    speakingSeconds: savedSettings.speakingSeconds,
     prompt: null as Prompt | null,
     cleared: false, // the last prompt was dropped because settings changed
     spinning: false,
@@ -467,6 +468,8 @@ import {
 
   const practiceSelect = $<HTMLSelectElement>('practice-language');
   practiceSelect.value = state.practiceLang;
+  $<HTMLSelectElement>('preparation').value=String(state.preparationSeconds);
+  $<HTMLSelectElement>('speaking').value=String(state.speakingSeconds);
 
   document.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach((select) => {
     select.addEventListener('change', () => {
@@ -480,6 +483,9 @@ import {
       stageBody.style.minHeight = '';
       if(setting==='practiceLang')renderThemeOptions();
       dropMismatchedPrompt();
+      // Save explicit dropdown choices only. Replays/restored prompts do not
+      // silently replace the user's defaults, and storage failures are harmless.
+      try {savePracticeSettings(localStorage,state);}catch{}
       if(setting==='practiceLang'||setting==='theme'){$('hide-invite').hidden=true;privateStatus(null);}
       settingsRevision++;automaticDrawPending=true;
       render();drawInitialPrompt();
