@@ -48,11 +48,14 @@ import { PUBLIC_AUTH_GOOGLE, PUBLIC_AUTH_APPLE, PUBLIC_TURNSTILE_SITE_KEY } from
   <Footer />
 </Layout>
 <script>
-  import {INTENT_KEY,parseIntent} from '../../lib/practice-rules';
+  import {postAuthPath} from '../../lib/auth-return';
   import {authClient} from '../../lib/auth-client';
   import {callbackUrl, validCode, validEmail} from '../../lib/auth-rules';
   import {t, type UiKey} from '../../i18n/ui';
   import {PUBLIC_TURNSTILE_SITE_KEY} from 'astro:env/client';
+  const continueLink=document.querySelector<HTMLAnchorElement>('.anonymous')!;
+  const pendingDestination=postAuthPath();
+  if(pendingDestination==='/?restore=like')continueLink.href=pendingDestination;
   const emailForm = document.querySelector<HTMLFormElement>('#email-form')!;
   const codeForm = document.querySelector<HTMLFormElement>('#code-form')!;
   const emailInput = document.querySelector<HTMLInputElement>('#auth-email')!;
@@ -116,7 +119,8 @@ import { PUBLIC_AUTH_GOOGLE, PUBLIC_AUTH_APPLE, PUBLIC_TURNSTILE_SITE_KEY } from
       verified = true;
       document.querySelector<HTMLElement>('#auth-options')!.hidden = true;
       statusEl.innerHTML = t('authSuccess');
-      try{if(parseIntent(sessionStorage.getItem(INTENT_KEY))){location.replace('/?restore=hide');return;}}catch{}
+      const destination=postAuthPath();
+      if(destination!=='/'){location.replace(destination);return;}
       document.querySelector<HTMLElement>('.anonymous')!.focus();
     } catch { statusEl.innerHTML = ''; error('codeError'); codeInput.value = ''; }
     finally { busy(false); }
@@ -141,7 +145,8 @@ import { PUBLIC_AUTH_GOOGLE, PUBLIC_AUTH_APPLE, PUBLIC_TURNSTILE_SITE_KEY } from
     if (data.user && !pending && !verified) {
       document.querySelector<HTMLElement>('#auth-options')!.hidden = true;
       statusEl.innerHTML = t('authSuccess');
-      try{if(parseIntent(sessionStorage.getItem(INTENT_KEY))){location.replace('/?restore=hide');return;}}catch{}
+      const destination=postAuthPath();
+      if(destination!=='/'){location.replace(destination);return;}
     }
   }).catch(() => {});
 </script>

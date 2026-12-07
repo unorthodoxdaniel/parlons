@@ -111,8 +111,7 @@ import {
 
 <script>
   import {authClient} from '../lib/auth-client';
-  import {PUBLIC_DRAFT_PREVIEW} from 'astro:env/client';
-  import {spanishPilotPrompts} from '../lib/spanish-pilot';
+  import {LIKE_RETURN_KEY} from '../lib/auth-return';
   import {hidePrompt, hiddenPromptIds} from '../lib/practice-data';
   import {INTENT_KEY, parseIntent, spokenMilliseconds, replaySettings, validSessionId} from '../lib/practice-rules';
   import { SessionSound } from '../lib/sound';
@@ -253,7 +252,7 @@ import {
 
   const entryParams=new URLSearchParams(location.search);
   let settingsRevision=0;
-  let automaticDrawPending=!entryParams.has('practice') && entryParams.get('restore')!=='hide';
+  let automaticDrawPending=!entryParams.has('practice') && !['hide','like'].includes(entryParams.get('restore')??'');
   let userId: string | null = null;
   let accountVersion = 0;
   let preferences: 'loading' | 'ready' | 'error' = 'loading';
@@ -331,13 +330,25 @@ import {
   });
   $('hide-sign-in').addEventListener('click',(event)=>{
     if(!state.prompt)return;
-    try{sessionStorage.setItem(INTENT_KEY,JSON.stringify({promptId:state.prompt.id,expires:Date.now()+15*60_000}));}
+    try{sessionStorage.setItem(INTENT_KEY,JSON.stringify({promptId:state.prompt.id,expires:Date.now()+15*60_000}));sessionStorage.removeItem(LIKE_RETURN_KEY);}
     catch{event.preventDefault();privateStatus('hideError');}
   });
   async function restoreIntent() {
     await restoreHistory();
-    if(!userId || state.load!=='ready')return;
+    if(state.load!=='ready' || preferences!=='ready')return;
     const params=new URLSearchParams(location.search);
+    if(params.get('restore')==='like'){
+      let intent=null;
+      try{intent=parseIntent(sessionStorage.getItem(LIKE_RETURN_KEY));sessionStorage.removeItem(LIKE_RETURN_KEY);}catch{}
+      history.replaceState(null,'','/');
+      const prompt=intent?state.prompts.find(p=>p.id===intent.promptId):null;
+      if(!prompt){automaticDrawPending=true;return;}
+      state.practiceLang=prompt.lang;practiceSelect.value=prompt.lang;
+      state.theme=prompt.theme;renderThemeOptions();
+      state.prompt=prompt;state.cleared=false;automaticDrawPending=false;
+      render();reservePromptSpace([prompt]);heading.focus();return;
+    }
+    if(!userId)return;
     if(params.get('restore')!=='hide')return;
     history.replaceState(null,'','/');
     let intent=null;
@@ -349,7 +360,6 @@ import {
     state.prompt=prompt;render();await hideSelected();heading.focus();
   }
   async function refreshAccount() {
-    if (PUBLIC_DRAFT_PREVIEW) { userId=null; hiddenIds=new Set(); preferences='ready'; render(); drawInitialPrompt(); return; }
     const version=++accountVersion;
     preferences='loading';render();
     try{
@@ -365,7 +375,6 @@ import {
     }catch{if(version===accountVersion){preferences='error';render();}}
   }
   authClient.auth.onAuthStateChange((event)=>{
-    if(PUBLIC_DRAFT_PREVIEW)return;
     if(event==='SIGNED_OUT'){
       ++accountVersion;userId=null;hiddenIds.clear();preferences='ready';sessionRecord=null;saveFailed=false;
       $('hide-invite').hidden=true;privateStatus(null);render();
@@ -379,7 +388,6 @@ import {
   const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
   async function readPrompts() {
-    if (PUBLIC_DRAFT_PREVIEW) return {data: spanishPilotPrompts.map(p => ({id:p.id,text:p.text,created_at:p.createdAt,languages:{code:p.lang},themes:{key:p.theme}})), error:null};
     const rows: { id: number; text: string; created_at: string | null; languages: { code: string } | null; themes: { key: string } | null }[] = [];
     // Supabase limits each response; page through stable ids so every prompt
     // remains eligible rather than silently sampling the first page only.
@@ -433,7 +441,9 @@ import {
 
   function renderThemeOptions() {
     themeSelect.querySelectorAll('[data-db-theme]').forEach((el) => el.remove());
-    for (const theme of state.themes) {
+    const available=state.themes.filter(theme=>!state.practiceLang || state.prompts.some(p=>p.lang===state.practiceLang && p.theme===theme.key));
+    if(state.theme!==RANDOM_THEME && !available.some(theme=>theme.key===state.theme))state.theme=RANDOM_THEME;
+    for (const theme of available) {
       const names = themeName(theme.key, theme.name);
       const option = new Option(names.en, theme.key);
       option.dataset.dbTheme = '';
@@ -468,6 +478,7 @@ import {
       } else if (setting === 'theme') state.theme = select.value;
       else state[setting] = Number(select.value);
       stageBody.style.minHeight = '';
+      if(setting==='practiceLang')renderThemeOptions();
       dropMismatchedPrompt();
       if(setting==='practiceLang'||setting==='theme'){$('hide-invite').hidden=true;privateStatus(null);}
       settingsRevision++;automaticDrawPending=true;
@@ -512,10 +523,19 @@ import {
     const hints = $('shortcut-hints');
     const hintsHeight = getComputedStyle(hints).display === 'none' ? 0
       : hints.getBoundingClientRect().height + parseFloat(getComputedStyle(hints).marginTop);
+    const likesMeasure=$('prompt-likes').cloneNode(true) as HTMLElement;
+    likesMeasure.hidden=false;likesMeasure.setAttribute('aria-hidden','true');
+    likesMeasure.querySelector<HTMLElement>('#like-count')!.hidden=false;
+    likesMeasure.querySelector<HTMLElement>('#like-total')!.textContent='100';
+    likesMeasure.removeAttribute('id');likesMeasure.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    Object.assign(likesMeasure.style,{position:'fixed',left:'-10000px',visibility:'hidden',width:`${stageBody.getBoundingClientRect().width}px`});
+    stageBody.parentElement!.append(likesMeasure);
+    const likesHeight=likesMeasure.getBoundingClientRect().height+parseFloat(getComputedStyle(likesMeasure).marginTop);
+    likesMeasure.remove();
     const footer = document.querySelector<HTMLElement>('footer')!;
     const below = actions.getBoundingClientRect().height + parseFloat(getComputedStyle(actions).marginTop)
       + account.getBoundingClientRect().height + parseFloat(getComputedStyle(account).marginTop)
-      + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
+      + likesHeight + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
     const available = Math.max(0, window.innerHeight - (stageBody.getBoundingClientRect().top + window.scrollY) - below - 2);
     const measure = stageBody.cloneNode(true) as HTMLElement;
     measure.removeAttribute('id');measure.removeAttribute('role');measure.removeAttribute('aria-live');
@@ -663,7 +683,7 @@ import {
     $('replay-retry').hidden=!replayFailed || restoringHistory;
     document.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach(select=>select.disabled=restoringHistory);
     const hideButton=$<HTMLButtonElement>('hide-prompt');
-    hideButton.hidden=PUBLIC_DRAFT_PREVIEW || !state.prompt || state.spinning || (phase!=='home' && phase!=='finished');
+    hideButton.hidden=!state.prompt || state.spinning || (phase!=='home' && phase!=='finished');
     hideButton.disabled=hiding || (!!state.prompt && hiddenIds.has(state.prompt.id));
     $('save-retry').hidden=!saveFailed || saving || phase!=='finished';
     $('history-invite').hidden=phase!=='finished' || !!userId;

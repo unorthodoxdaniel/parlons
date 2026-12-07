@@ -2,7 +2,6 @@
 import T from './T.astro';
 ---
 <div id="prompt-likes" class="prompt-likes" hidden>
-  <p id="likes-preview-note" class="meta" hidden><T k="likesPreview" /></p>
   <div class="likes-row">
     <button type="button" id="like-prompt" aria-pressed="false" disabled><T k="likePrompt" /></button>
     <a id="like-sign-in" href="/auth/" hidden><T k="likeSignIn" /></a>
@@ -11,15 +10,15 @@ import T from './T.astro';
   <p id="like-error" role="status" hidden><T k="likeError" /> <button id="like-retry" type="button"><T k="retry" /></button></p>
 </div>
 <script>
-  import {PUBLIC_DRAFT_PREVIEW} from 'astro:env/client';
   import {authClient} from '../lib/auth-client';
   import {LikeController, parseLikeSummary} from '../lib/likes';
   import {t} from '../i18n/ui';
-  import {previewLikeBackend} from '../lib/spanish-pilot';
+  import {LIKE_RETURN_KEY} from '../lib/auth-return';
+  import {INTENT_KEY} from '../lib/practice-rules';
   const $ = (id: string) => document.getElementById(id)!;
-  let promptId: number | null = null, userId: string | null = PUBLIC_DRAFT_PREVIEW ? 'preview' : null;
+  let promptId: number | null = null, userId: string | null = null;
   let authVersion = 0;
-  const backend = PUBLIC_DRAFT_PREVIEW ? previewLikeBackend : {
+  const backend = {
     async read(id: number) {
       const {data, error} = await authClient.rpc('get_prompt_likes', {p_prompt_id: id});
       if (error) throw error;
@@ -33,7 +32,6 @@ import T from './T.astro';
   };
   const controller = new LikeController(backend, (state) => {
     $('prompt-likes').hidden = state.promptId === null;
-    $('likes-preview-note').hidden = !PUBLIC_DRAFT_PREVIEW;
     const button = $('like-prompt') as HTMLButtonElement;
     button.hidden = !state.userId;
     button.disabled = state.loading || state.saving || !state.summary;
@@ -54,11 +52,18 @@ import T from './T.astro';
   const initialPrompt = $('prompt-likes').dataset.promptId;
   if (initialPrompt) { promptId = Number(initialPrompt); void controller.select(promptId,userId); }
   $('like-prompt').addEventListener('click', () => void controller.toggle());
+  $('like-sign-in').addEventListener('click', (event) => {
+    if (promptId === null) { event.preventDefault(); return; }
+    try {
+      sessionStorage.setItem(LIKE_RETURN_KEY, JSON.stringify({promptId,expires:Date.now()+15*60_000}));
+      sessionStorage.removeItem(INTENT_KEY);
+    } catch { event.preventDefault(); $('like-error').hidden=false; }
+  });
   $('like-retry').addEventListener('click', () => {
     if (controller.state.summary && userId) void controller.toggle();
     else void controller.select(promptId, userId, true);
   });
-  if (!PUBLIC_DRAFT_PREVIEW) {
+  {
     async function refreshUser() {
       const version = ++authVersion;
       const {data, error} = await authClient.auth.getUser();

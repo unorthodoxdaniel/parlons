@@ -22,6 +22,7 @@ alter table public.prompt_ideas enable row level security;
 alter table public.prompt_idea_members enable row level security;
 alter table public.prompt_likes enable row level security;
 revoke all on public.prompt_ideas, public.prompt_idea_members, public.prompt_likes from public, anon, authenticated;
+revoke all on sequence public.prompt_ideas_id_seq from public, anon, authenticated;
 grant select on public.prompt_ideas, public.prompt_idea_members to anon, authenticated;
 grant select, insert, delete on public.prompt_likes to authenticated;
 create policy "Public idea labels" on public.prompt_ideas for select to anon, authenticated using (true);
@@ -40,7 +41,7 @@ language sql stable security definer set search_path = '' as $$
   where m.prompt_id = p_prompt_id
   group by m.idea_id;
 $$;
-revoke all on function public.get_prompt_likes(bigint) from public;
+revoke all on function public.get_prompt_likes(bigint) from public, anon, authenticated;
 grant execute on function public.get_prompt_likes(bigint) to anon, authenticated;
 
 -- Request the desired state, not "toggle": retries cannot create duplicate likes.
@@ -61,6 +62,6 @@ begin
   return query select * from public.get_prompt_likes(p_prompt_id);
 end;
 $$;
-revoke all on function public.set_prompt_like(bigint, boolean) from public;
+revoke all on function public.set_prompt_like(bigint, boolean) from public, anon, authenticated;
 grant execute on function public.set_prompt_like(bigint, boolean) to authenticated;
 commit;

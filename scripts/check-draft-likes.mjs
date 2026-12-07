@@ -8,6 +8,10 @@ const root = new URL('../', import.meta.url);
 const snapshot = JSON.parse(await fs.readFile(new URL('../docs/draft-live-snapshot.json', import.meta.url),'utf8'));
 await db.exec(`
   create role anon; create role authenticated;
+  -- Match Supabase's permissive public-schema defaults so revokes are tested.
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on sequences to anon, authenticated;
+  alter default privileges in schema public grant all on functions to anon, authenticated;
   create schema auth;
   grant usage on schema auth, public to anon, authenticated;
   create table auth.users(id uuid primary key);
@@ -22,11 +26,11 @@ await db.query(`insert into public.prompts(id,language_id,theme_id,text)
   select x.id,l.id,t.id,x.text from jsonb_to_recordset($1) as x(id bigint,lang text,theme text,text text)
   join public.languages l on l.code=x.lang join public.themes t on t.key=x.theme`,[JSON.stringify(snapshot)]);
 await db.exec(`select setval(pg_get_serial_sequence('public.prompts','id'),(select max(id) from public.prompts));`);
-for(const name of ['likes.sql','idea-members.sql','spanish.sql']) {
-  await db.exec(await fs.readFile(new URL(`supabase/drafts/${name}`,root),'utf8'));
-}
+await db.exec(await fs.readFile(new URL('supabase/migrations/20261207160000_shared_prompt_likes_and_spanish_pilot.sql',root),'utf8'));
 const count = (await db.query(`select count(*)::int as n from public.prompt_idea_members`)).rows[0].n;
 assert.equal(count,1550);
+assert.equal((await db.query(`select has_function_privilege('anon','public.set_prompt_like(bigint,boolean)','execute') as allowed`)).rows[0].allowed,false);
+assert.equal((await db.query(`select has_sequence_privilege('anon','public.prompt_ideas_id_seq','usage') as allowed`)).rows[0].allowed,false);
 const {rows:[pair]} = await db.query(`select m.prompt_id as fr, en.prompt_id as en, es.prompt_id as es, m.idea_id
   from public.prompt_idea_members m
   join public.prompts p on p.id=m.prompt_id join public.languages l on l.id=p.language_id and l.code='fr'

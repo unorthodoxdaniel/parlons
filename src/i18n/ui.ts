@@ -5,7 +5,7 @@ import { expansionThemeNames } from './expansion-themes';
 const en = {
   privacy: "Privacy",
   privacyHeading: "Your privacy",
-  privacyUpdated: "Last updated: 21 October 2026",
+  privacyUpdated: "Last updated: 7 December 2026",
   privacyIntro: "Parlons helps you practise speaking. You can use its prompts and timers without an account. This notice explains how Parlons handles information when you practise, sign in or send an idea.",
   privacyContactHeading: "Who to contact",
   privacyContact: "Parlons is an independent project run by Daniel Abudu. For questions about your information or this notice, contact:",
@@ -30,7 +30,7 @@ const en = {
   privacyChanges: "We will update this page when the way Parlons handles information changes. The date above identifies the latest version.",
 
   deleteAccount: 'Delete account',
-  deleteAccountNote: 'Permanently delete your account, practice history and hidden prompt preferences. This cannot be undone. You can still practise without an account.',
+  deleteAccountNote: 'Permanently delete your account, practice history, hidden prompt preferences and prompt likes. This cannot be undone. You can still practise without an account.',
   deleteAccountConfirm: 'Permanently delete my account',
   deleteAccountCancel: 'Keep my account',
   deleteAccountBusy: 'Deleting your account…',
@@ -181,7 +181,7 @@ const en = {
 const fr: Record<keyof typeof en, string> = {
   privacy: "Confidentialité",
   privacyHeading: "Ta vie privée",
-  privacyUpdated: "Dernière mise à jour : 21 octobre 2026",
+  privacyUpdated: "Dernière mise à jour : 7 décembre 2026",
   privacyIntro: "Parlons t’aide à pratiquer l’oral. Tu peux utiliser les sujets et les minuteurs sans compte. Cette notice explique comment Parlons traite les informations lorsque tu pratiques, te connectes ou proposes une idée.",
   privacyContactHeading: "Nous contacter",
   privacyContact: "Parlons est un projet indépendant géré par Daniel Abudu. Pour toute question sur tes informations ou cette notice, contacte :",
@@ -206,7 +206,7 @@ const fr: Record<keyof typeof en, string> = {
   privacyChanges: "Nous mettrons cette page à jour si la manière dont Parlons traite les informations change. La date ci-dessus indique la dernière version.",
 
   deleteAccount: 'Supprimer mon compte',
-  deleteAccountNote: 'Supprime définitivement ton compte, ton historique de pratique et tes préférences de sujets masqués. Cette action est irréversible. Tu pourras toujours pratiquer sans compte.',
+  deleteAccountNote: 'Supprime définitivement ton compte, ton historique de pratique, tes préférences de sujets masqués et tes mentions J’aime. Cette action est irréversible. Tu pourras toujours pratiquer sans compte.',
   deleteAccountConfirm: 'Supprimer définitivement mon compte',
   deleteAccountCancel: 'Garder mon compte',
   deleteAccountBusy: 'Suppression de ton compte…',
@@ -357,7 +357,7 @@ const fr: Record<keyof typeof en, string> = {
 const es: Record<keyof typeof en, string> = {
   privacy: 'Privacidad',
   privacyHeading: 'Tu privacidad',
-  privacyUpdated: 'Última actualización: 21 de octubre de 2026',
+  privacyUpdated: 'Última actualización: 7 de diciembre de 2026',
   privacyIntro: 'Parlons te ayuda a practicar la expresión oral. Puedes usar las preguntas y los temporizadores sin una cuenta. Este aviso explica cómo tratamos la información cuando practicas, inicias sesión o propones una idea.',
   privacyContactHeading: 'Cómo contactar',
   privacyContact: 'Parlons es un proyecto independiente gestionado por Daniel Abudu. Si tienes preguntas sobre tus datos o este aviso, contacta con:',
