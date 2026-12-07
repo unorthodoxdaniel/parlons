@@ -28,7 +28,7 @@ Published 7 December 2026 at https://parlons.nielparle.com.
 - Cloudflare version: `63d93c13-8de5-43a4-b896-ec4e22716fe4`.
 - Worker and static assets deployed together with existing Cloudflare variables preserved. No merge to main.
 - Uncommitted Rapid Fire work in the main workspace was left untouched and was not deployed.
-- GitHub push was attempted but automatic approval review rejected it because the user had not explicitly authorised the destination and branch push. Commits remain local; remote backup awaits user approval. Do not bypass that rejection.
+- GitHub push was attempted but automatic approval review rejected it because the user had not explicitly authorised the destination and branch push. The user subsequently authorised the push, and both release and original draft branches were pushed to the existing GitHub remote.
 
 ## Follow-up
 
