@@ -1,0 +1,18 @@
+---
+import T from './T.astro';
+import { ui } from '../i18n/ui';
+interface Props { active: 'speaking' | 'rapid_fire' }
+const { active } = Astro.props;
+---
+<nav class="practice-nav" aria-label={`${ui.en.practiceNavigation} / ${ui.fr.practiceNavigation}`}>
+  <a href="/" aria-current={active === 'speaking' ? 'page' : undefined}><T k="modeSpeaking" /></a>
+  <a href="/rapid-fire/" aria-current={active === 'rapid_fire' ? 'page' : undefined}><T k="modeRapid" /></a>
+</nav>
+<p class="mode-description"><T k={active === 'speaking' ? 'modeSpeakingDescription' : 'modeRapidDescription'} /></p>
+<style>
+  .practice-nav { display:flex; flex-wrap:wrap; gap:8px 32px; border-bottom:1px solid var(--rule); margin-top:12px; }
+  a { display:inline-flex; align-items:center; min-height:48px; padding:4px 0 10px; font-size:.9rem; border-bottom:2px solid transparent; }
+  a[aria-current] { border-bottom-color:var(--ink); font-weight:700; }
+  a:hover { text-decoration:underline; text-underline-offset:.3em; }
+  .mode-description { font:italic 1.15rem var(--serif); color:var(--muted); margin:16px 0 0; }
+</style>

@@ -3,6 +3,8 @@ export class SessionSound {
   private context: AudioContext | null = null;
   private voices = new Set<AudioScheduledSourceNode>();
   private clickBuffer: AudioBuffer | null = null;
+  private clockBuffers: AudioBuffer[] | null = null;
+  private clockBeat = 0;
   enabled = false;
 
   async enable(): Promise<boolean> {
@@ -22,7 +24,7 @@ export class SessionSound {
     this.voices.clear();
   }
 
-  play(cue: 'preparation' | 'finished' | 'tick' | 'reveal', progress = 0) {
+  play(cue: 'preparation' | 'finished' | 'tick' | 'reveal' | 'countdown' | 'rapidReveal', progress = 0) {
     const context = this.context;
     if (!this.enabled || !context || context.state !== 'running') return;
     try {
@@ -65,6 +67,54 @@ export class SessionSound {
           source.start(start);
           source.stop(start + .014);
         }
+        return;
+      }
+      if (cue === 'countdown') {
+        // A clock escapement makes two tiny mechanical impacts, rather than a
+        // sustained electronic note. Cache a slightly higher tick and lower
+        // tock, and alternate them at the timer's existing one-second cadence.
+        this.clockBuffers ??= [0, 1].map(beat => {
+          const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * .028), context.sampleRate);
+          const data = buffer.getChannelData(0);
+          const pitch = beat === 0 ? 1850 : 1350;
+          let seed = 97 + beat;
+          for (let i = 0; i < data.length; i++) {
+            const time = i / context.sampleRate;
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            const noise = seed / 4294967296 * 2 - 1;
+            const impact = Math.sin(2 * Math.PI * pitch * time) * Math.exp(-time / .0015);
+            const snap = noise * Math.exp(-time / .0008);
+            const second = Math.max(0, time - .004);
+            const catchClick = time < .004 ? 0 : Math.sin(2 * Math.PI * pitch * .7 * second) * Math.exp(-second / .0012);
+            data[i] = .6 * impact + .25 * snap + .28 * catchClick;
+          }
+          return buffer;
+        });
+        const voice = context.createBufferSource();
+        const gain = context.createGain();
+        voice.buffer = this.clockBuffers[this.clockBeat++ % 2];
+        gain.gain.value = .12;
+        voice.connect(gain); gain.connect(context.destination);
+        this.voices.add(voice);
+        voice.onended = () => { this.voices.delete(voice); voice.disconnect(); gain.disconnect(); };
+        voice.start();
+        return;
+      }
+      // Keep the brief question-reveal note distinct from the mechanical clock.
+      if (cue === 'rapidReveal') {
+        const start = context.currentTime;
+        const voice = context.createOscillator();
+        const gain = context.createGain();
+        voice.type = 'sine';
+        voice.frequency.value = 740;
+        const duration = .11;
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.linearRampToValueAtTime(.035, start + .004);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        voice.connect(gain); gain.connect(context.destination);
+        this.voices.add(voice);
+        voice.onended = () => { this.voices.delete(voice); voice.disconnect(); gain.disconnect(); };
+        voice.start(start); voice.stop(start + duration + .01);
         return;
       }
       const notes = cue === 'finished' ? [660, 880] : cue === 'reveal' ? [520, 780] : [660];

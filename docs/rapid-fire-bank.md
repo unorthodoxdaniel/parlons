@@ -1,0 +1,561 @@
+# Rapid Fire: 500 French questions
+
+Working bank · 7 December 2026. Includes the reviewed 50-question pilot. Not yet published to Supabase.
+
+Canonical source: `src/data/rapid-fire-fr.json`. Run `python3 scripts/generate-rapid-fire-bank.py` after editing it to update the CSV, this review and the seed migration.
+
+## Editorial direction
+
+Short opinions, tastes, judgments, small disagreements and playful choices. A sentence or two should reveal personality or invite a reaction. Keep some lighter questions for pace. Difficulty describes response demand, not CEFR level; the labels remain provisional until practice review. All durations use the same bank.
+
+Assume answers may be posted publicly. Do not solicit real home or workplace identifiers, keys, delivery arrangements, routes, schedules, private contacts, actual secrets, codes or security practices. Personal tastes and generic hypotheticals provide personality without those details. No learner timing study is claimed.
+
+## Coverage
+
+| Theme | Easy | Moderate | Stretch | Total |
+|---|---:|---:|---:|---:|
+| Everyday life | 34 | 33 | 17 | 84 |
+| People and relationships | 34 | 33 | 17 | 84 |
+| Work and learning | 33 | 33 | 17 | 83 |
+| Food and habits | 34 | 33 | 16 | 83 |
+| Leisure and culture | 33 | 34 | 16 | 83 |
+| Choices and opinions | 32 | 34 | 17 | 83 |
+| **Total** | **200** | **200** | **100** | **500** |
+
+## Existing-bank comparison
+
+Compared normalized wording and lexical nearest matches against the saved 7 December snapshot of 765 French speaking prompts and the repository CSV banks. No exact normalized matches were found. A close fictional-roommate question was replaced. High lexical matches were reviewed for actual similarity; shared wording alone is not a semantic duplicate. Deliberate related ideas from the pilot keep their notes below. This comparison is a review aid, not a guarantee that every idea is new.
+
+## Questions
+
+### Everyday life / Vie quotidienne
+
+- **RF001 · easy:** Quel objet devrait être beaucoup plus facile à nettoyer ?
+- **RF002 · easy:** Quelle tenue trouvez-vous confortable mais impossible à porter dehors ?
+- **RF003 · easy:** Quel bruit vous agace plus qu’il ne devrait ?
+- **RF004 · easy:** Quelle corvée mérite d’être faite à moitié ?
+- **RF005 · moderate:** Quel achat d’occasion vous semble préférable à un achat neuf ?
+- **RF006 · moderate:** Quelle attente vous paraît plus longue qu’elle ne l’est ?
+- **RF007 · moderate:** Quelle politesse appréciez-vous même quand elle semble démodée ?
+- **RF008 · stretch:** Quel objet quotidien serait plus pratique s’il faisait moins de choses ?
+- **RF009 · stretch:** Quel bruit vous rassure alors qu’il pourrait déranger quelqu’un d’autre ?
+- **RF051 · easy:** Quelle odeur banale vous met de bonne humeur ?
+- **RF052 · easy:** Quel objet mérite une poignée plus solide ?
+- **RF053 · easy:** Quel vêtement est toujours moins confortable qu’il en a l’air ?
+- **RF054 · easy:** Quelle petite réparation procure une satisfaction disproportionnée ?
+- **RF055 · easy:** Quel bruit de notification devrait être interdit ?
+- **RF056 · easy:** Quelle chose pliez-vous alors qu’on pourrait simplement la ranger ?
+- **RF057 · easy:** Quel objet semble conçu pour tomber au mauvais moment ?
+- **RF058 · easy:** Quelle matière trouvez-vous agréable à toucher ?
+- **RF059 · easy:** Quel emballage vous énerve avant même d’être ouvert ?
+- **RF060 · easy:** Quel accessoire vestimentaire trouvez-vous sous-estimé ?
+- **RF061 · easy:** Quelle tâche devient agréable avec de la musique ?
+- **RF062 · easy:** Quel objet bon marché fait très bien son travail ?
+- **RF063 · easy:** Quelle chose propre donne immédiatement une impression d’ordre ?
+- **RF064 · easy:** Quelle lumière rend une pièce plus agréable ?
+- **RF065 · easy:** Quel vêtement a besoin de meilleures fermetures ?
+- **RF066 · easy:** Quelle petite victoire domestique mérite des applaudissements ?
+- **RF067 · easy:** Quel objet utilisez-vous plus longtemps que prévu ?
+- **RF068 · easy:** Quelle odeur de produit ménager trouvez-vous trop forte ?
+- **RF069 · easy:** Quelle chose est plus agréable froide que chaude ?
+- **RF070 · easy:** Quel objet devrait cesser de faire du bruit ?
+- **RF071 · easy:** Quelle matière paraît jolie mais se salit trop vite ?
+- **RF072 · easy:** Quel bruit annonce un problème avant qu’on le voie ?
+- **RF073 · easy:** Quel achat banal donne l’impression d’être adulte ?
+- **RF074 · easy:** Quelle tâche préférez-vous terminer d’un seul coup ?
+- **RF075 · easy:** Quel objet mérite une version miniature ?
+- **RF076 · easy:** Quelle chose devient meilleure quand elle est usée ?
+- **RF077 · easy:** Quel vêtement fait instantanément plus habillé ?
+- **RF078 · easy:** Quelle invention rend les jours de pluie moins pénibles ?
+- **RF079 · easy:** Quelle petite attente supportez-vous sans problème ?
+- **RF080 · easy:** Quel objet emprunté a tendance à ne jamais revenir ?
+- **RF081 · moderate:** Quel objet devrait pouvoir s’ouvrir d’une seule main ?
+- **RF082 · moderate:** Quelle corvée simplifieriez-vous au lieu de la supprimer ?
+- **RF083 · moderate:** Quel détail rend un vêtement vraiment bien conçu ?
+- **RF084 · moderate:** Quelle habitude semble économique mais finit par coûter cher ?
+- **RF085 · moderate:** Quel achat mérite d’attendre une semaine avant de décider ?
+- **RF086 · moderate:** Qu’est-ce qui vaut la peine d’être réparé sans valeur marchande ?
+- **RF087 · moderate:** Quelle règle de rangement pourrait-on abandonner sans conséquence ?
+- **RF088 · moderate:** Quel objet serait meilleur sans son écran ?
+- **RF089 · moderate:** Quelle chose fait perdre du temps quand on veut aller vite ?
+- **RF090 · moderate:** Quelle amélioration invisible rend un objet bien meilleur ?
+- **RF091 · moderate:** Quel confort devient vite une exigence ?
+- **RF092 · moderate:** Quelle tâche mérite une pause avant même d’être commencée ?
+- **RF093 · moderate:** Quel objet devrait être vendu avec moins d’accessoires ?
+- **RF094 · moderate:** Quelle habitude quotidienne semble bizarre quand on l’explique ?
+- **RF095 · moderate:** Quel produit devrait être rechargeable plutôt que jetable ?
+- **RF096 · moderate:** Quelle petite commodité paie-t-on surtout par impatience ?
+- **RF097 · moderate:** Quel rangement semble organisé mais complique tout ?
+- **RF098 · moderate:** Quel objet devient agaçant uniquement quand il manque ?
+- **RF099 · moderate:** Quelle chose devrait être conçue pour les gauchers aussi ?
+- **RF100 · moderate:** Quel détail vous fait reconnaître un objet de qualité ?
+- **RF101 · moderate:** Quelle tâche délégueriez-vous sans aucun regret ?
+- **RF102 · moderate:** Quel achat devrait rester possible sans créer de compte ?
+- **RF103 · moderate:** Quel objet est inutilement difficile à transporter ?
+- **RF104 · moderate:** Quel petit défaut rend un objet attachant ?
+- **RF105 · moderate:** Quelle facilité vous a fait perdre une bonne habitude ?
+- **RF106 · moderate:** Quel objet gagnerait à avoir un bouton de moins ?
+- **RF107 · moderate:** Quelle chose préfère-t-on parfois préparer plutôt qu’utiliser ?
+- **RF108 · moderate:** Quel confort fait oublier tout le travail qui le rend possible ?
+- **RF109 · moderate:** Quelle tâche paraît terminée jusqu’à ce qu’on regarde mieux ?
+- **RF110 · moderate:** Quelle petite contrainte vous évite une plus grosse corvée ?
+- **RF111 · stretch:** Quelle habitude dites-vous pratique surtout parce qu’elle vous arrange ?
+- **RF112 · stretch:** Quel objet devrait être moins beau pour être plus utile ?
+- **RF113 · stretch:** Quelle chose acceptons-nous de remplacer beaucoup trop souvent ?
+- **RF114 · stretch:** Quel inconfort distingue un plaisir occasionnel d’une mauvaise habitude ?
+- **RF115 · stretch:** Quelle corvée serait mieux partagée que mécanisée ?
+- **RF116 · stretch:** Quel objet montre qu’on confond parfois simplicité et minimalisme ?
+- **RF117 · stretch:** Quelle économie d’argent coûte trop de tranquillité ?
+- **RF118 · stretch:** Quel petit plaisir perd son intérêt quand il devient automatique ?
+- **RF119 · stretch:** Quelle facilité devrait-on pouvoir refuser sans devoir se justifier ?
+- **RF120 · stretch:** Quel objet oblige surtout à acheter d’autres objets ?
+- **RF121 · stretch:** Quelle amélioration de confort devient une source de dépendance ?
+- **RF122 · stretch:** Quel achat semble raisonnable seulement parce qu’il est soldé ?
+- **RF123 · stretch:** Quelle imperfection rend une journée plus humaine ?
+- **RF124 · stretch:** Quel travail invisible remarque-t-on seulement quand il n’est plus fait ?
+- **RF125 · stretch:** Quelle routine mérite d’être changée même quand elle fonctionne ?
+
+### People and relationships / Personnes et relations
+
+- **RF010 · easy:** Quel petit geste vous donne immédiatement une bonne impression ?
+- **RF011 · easy:** Quel retard trouvez-vous encore acceptable entre amis ?
+- **RF012 · easy:** Quel sujet transforme vite une discussion agréable en débat ?
+- **RF013 · easy:** Quel compliment vous semble souvent peu sincère ?
+- **RF014 · moderate:** Quelle mauvaise habitude pardonnez-vous facilement à un ami ?
+- **RF015 · moderate:** Quel conseil donneriez-vous à quelqu’un qui veut toujours avoir raison ?
+- **RF016 · moderate:** Qu’est-ce qu’on confond trop souvent avec de la gentillesse ?
+- **RF017 · stretch:** Quelle vérité peut-on garder pour soi sans mentir ?
+- **RF018 · stretch:** Quel service vaut-il mieux refuser que rendre à contrecœur ?
+- **RF126 · easy:** Quel genre d’humour vous fait rire trop facilement ?
+- **RF127 · easy:** Quel geste transforme un accueil ordinaire en accueil chaleureux ?
+- **RF128 · easy:** Quelle formule de politesse vous semble artificielle ?
+- **RF129 · easy:** Quel type de message donne envie de répondre ?
+- **RF130 · easy:** Quelle petite attention compte plus qu’un cadeau ?
+- **RF131 · easy:** Quel comportement rend quelqu’un immédiatement sympathique ?
+- **RF132 · easy:** Quel mot rend une demande plus agréable ?
+- **RF133 · easy:** Quel sujet permet de briser la glace sans être indiscret ?
+- **RF134 · easy:** Quel compliment mérite d’être fait plus souvent ?
+- **RF135 · easy:** Quel défaut rend une conversation amusante ?
+- **RF136 · easy:** Quelle promesse minuscule aimez-vous qu’on respecte ?
+- **RF137 · easy:** Quel geste vous fait sentir qu’on vous écoute ?
+- **RF138 · easy:** Quel comportement rend un repas entre amis fatigant ?
+- **RF139 · easy:** Quel genre de surprise appréciez-vous vraiment ?
+- **RF140 · easy:** Quelle phrase de réconfort vous agace ?
+- **RF141 · easy:** Quel signe vous fait penser qu’une personne est à l’aise ?
+- **RF142 · easy:** Quelle habitude de conversation devrait disparaître ?
+- **RF143 · easy:** Quel type de plaisanterie vieillit mal ?
+- **RF144 · easy:** Quelle attention peut-on offrir sans dépenser d’argent ?
+- **RF145 · easy:** Quel petit désaccord trouve toujours son public ?
+- **RF146 · easy:** Quel mot donne trop facilement l’air de donner une leçon ?
+- **RF147 · easy:** Quelle maladresse sociale trouvez-vous plutôt charmante ?
+- **RF148 · easy:** Quel comportement est souvent confondu avec de la confiance ?
+- **RF149 · easy:** Quel geste est plus gentil qu’il n’en a l’air ?
+- **RF150 · easy:** Quelle phrase met inutilement la pression à quelqu’un ?
+- **RF151 · easy:** Quel genre de nouvelle aimez-vous partager sans occasion particulière ?
+- **RF152 · easy:** Quelle qualité appréciez-vous chez un partenaire de jeu ?
+- **RF153 · easy:** Quel petit geste manque dans les conversations en ligne ?
+- **RF154 · easy:** Quel sujet mérite une vraie conversation plutôt qu’un message ?
+- **RF155 · easy:** Quelle manière de célébrer quelqu’un vous semble la plus chaleureuse ?
+- **RF156 · moderate:** Quelle excuse paraît honnête même si elle vous déçoit ?
+- **RF157 · moderate:** Quel conseil aurait plus de valeur s’il était moins souvent donné ?
+- **RF158 · moderate:** Quelle demande polie reste malgré tout une demande excessive ?
+- **RF159 · moderate:** Quel effort d’amitié ne devrait pas avoir besoin d’être réclamé ?
+- **RF160 · moderate:** Quelle question montre de la curiosité plutôt que de l’indiscrétion ?
+- **RF161 · moderate:** Quelle gentillesse devient gênante quand on insiste ?
+- **RF162 · moderate:** Quel geste peut remplacer des excuses sans les rendre inutiles ?
+- **RF163 · moderate:** Quelle petite rivalité peut rapprocher deux personnes ?
+- **RF164 · moderate:** Quel compliment ressemble trop à une comparaison ?
+- **RF165 · moderate:** Quelle habitude rend les désaccords moins personnels ?
+- **RF166 · moderate:** Quel silence mérite qu’on ne le remplisse pas ?
+- **RF167 · moderate:** Quelle limite devrait être facile à exprimer entre amis ?
+- **RF168 · moderate:** Quel service perd sa générosité quand on le rappelle sans cesse ?
+- **RF169 · moderate:** Quelle vérité est plus facile à dire avec humour ?
+- **RF170 · moderate:** Quel comportement change de sens selon le ton employé ?
+- **RF171 · moderate:** Quelle attention faut-il demander avant de l’offrir ?
+- **RF172 · moderate:** Quel genre de conseil vaut mieux donner seulement sur demande ?
+- **RF173 · moderate:** Quelle politesse devient injuste quand une seule personne la respecte ?
+- **RF174 · moderate:** Quel message peut attendre même quand on l’a déjà lu ?
+- **RF175 · moderate:** Quelle conversation gagnerait à commencer par une question différente ?
+- **RF176 · moderate:** Quelle petite jalousie peut-on avouer sans se dévaloriser ?
+- **RF177 · moderate:** Quel geste montre qu’on veut comprendre plutôt que gagner ?
+- **RF178 · moderate:** Quelle demande d’aide laisse vraiment le droit de refuser ?
+- **RF179 · moderate:** Quel désaccord vous paraît plus facile à vivre en personne ?
+- **RF180 · moderate:** Quelle phrase peut sembler rassurante et pourtant minimiser un problème ?
+- **RF181 · moderate:** Quelle qualité appréciez-vous davantage avec l’âge ?
+- **RF182 · moderate:** Quelle chose vaut mieux proposer deux fois que jamais ?
+- **RF183 · moderate:** Quel sujet devrait pouvoir rester sans réponse dans une conversation ?
+- **RF184 · moderate:** Quelle forme de soutien est facile à offrir mais rarement utile ?
+- **RF185 · moderate:** Quelle habitude rend les retrouvailles naturelles après une longue absence ?
+- **RF186 · stretch:** Quelle loyauté devient une mauvaise raison de se taire ?
+- **RF187 · stretch:** Quel désaccord mérite de rester ouvert plutôt que résolu ?
+- **RF188 · stretch:** Quelle preuve d’affection peut devenir une obligation ?
+- **RF189 · stretch:** Quelle franchise sert surtout la personne qui parle ?
+- **RF190 · stretch:** Quel refus peut être une preuve de respect ?
+- **RF191 · stretch:** Quelle qualité peut-on admirer sans vouloir la subir au quotidien ?
+- **RF192 · stretch:** Quelle bonne intention n’excuse pas un mauvais comportement ?
+- **RF193 · stretch:** Quelle chose peut-on devoir à quelqu’un sans lui devoir obéissance ?
+- **RF194 · stretch:** Quel conflit devient plus simple quand on cesse de chercher un coupable ?
+- **RF195 · stretch:** Quelle gentillesse devrait inclure la possibilité de ne rien recevoir ?
+- **RF196 · stretch:** Quel pardon peut-on accorder sans reprendre une relation ?
+- **RF197 · stretch:** Quelle demande de réciprocité vous paraît raisonnable ?
+- **RF198 · stretch:** Quelle différence de caractère peut rendre une amitié meilleure ?
+- **RF199 · stretch:** Quel désaccord révèle parfois une différence de besoins plutôt que de valeurs ?
+- **RF200 · stretch:** Quelle preuve de confiance consiste à laisser quelqu’un faire autrement ?
+
+### Work and learning / Travail et apprentissage
+
+- **RF019 · easy:** Quelle matière scolaire méritait plus de place ?
+- **RF020 · easy:** Quel apprentissage devrait commencer par un jeu ?
+- **RF021 · easy:** Quelle erreur de français trouvez-vous facile à pardonner ?
+- **RF022 · moderate:** Quel conseil pour apprendre vous semble surtout décourageant ?
+- **RF023 · moderate:** Quelle règle rendrait les réunions moins pénibles ?
+- **RF024 · moderate:** Qu’est-ce qu’on devrait avoir le droit de faire lentement ?
+- **RF025 · stretch:** Quelle qualité peut devenir un défaut dans une équipe ?
+- **RF026 · stretch:** Quel effort mérite d’être reconnu même sans résultat ?
+- **RF201 · easy:** Quelle fourniture donne envie de se mettre au travail ?
+- **RF202 · easy:** Quel sujet auriez-vous aimé apprendre par la pratique ?
+- **RF203 · easy:** Quelle matière paraît plus intéressante hors de l’école ?
+- **RF204 · easy:** Quelle pause vous semble toujours trop courte ?
+- **RF205 · easy:** Quel mot professionnel est utilisé beaucoup trop souvent ?
+- **RF206 · easy:** Quel type d’exercice vous fait perdre toute motivation ?
+- **RF207 · easy:** Quelle petite compétence facilite énormément la vie ?
+- **RF208 · easy:** Quel outil simple préférez-vous à une application ?
+- **RF209 · easy:** Quelle forme de prise de notes vous semble inutile ?
+- **RF210 · easy:** Quelle tâche mérite du silence plutôt que de la musique ?
+- **RF211 · easy:** Quel travail paraît facile jusqu’au premier essai ?
+- **RF212 · easy:** Quelle explication vous aide à retenir une idée ?
+- **RF213 · easy:** Quel sujet devient amusant avec le bon professeur ?
+- **RF214 · easy:** Quel compliment professionnel fait vraiment plaisir ?
+- **RF215 · easy:** Quelle erreur de débutant vous paraît parfaitement normale ?
+- **RF216 · easy:** Quel métier est souvent mal représenté dans les films ?
+- **RF217 · easy:** Quelle activité apprend mieux la patience qu’un cours ?
+- **RF218 · easy:** Quel type de devoir devrait devenir facultatif ?
+- **RF219 · easy:** Quel détail rend un tutoriel agréable à suivre ?
+- **RF220 · easy:** Quelle tâche mérite d’être faite debout plutôt qu’assis ?
+- **RF221 · easy:** Quel objet rend un espace de travail moins triste ?
+- **RF222 · easy:** Quel apprentissage peut commencer avec presque aucun matériel ?
+- **RF223 · easy:** Quelle formule dans un courriel vous paraît trop solennelle ?
+- **RF224 · easy:** Quel mot scolaire donne une fausse impression de difficulté ?
+- **RF225 · easy:** Quelle compétence devrait-on enseigner sans lui donner de note ?
+- **RF226 · easy:** Quel travail mérite un meilleur nom ?
+- **RF227 · easy:** Quelle tâche s’apprend mieux en regardant quelqu’un faire ?
+- **RF228 · easy:** Quel signe montre qu’un cours avance trop vite ?
+- **RF229 · easy:** Quelle chose utile avez-vous comprise grâce à une erreur banale ?
+- **RF230 · easy:** Quelle activité prouve qu’apprendre peut aussi être reposant ?
+- **RF231 · moderate:** Quelle réunion pourrait être remplacée par une phrase ?
+- **RF232 · moderate:** Quel conseil de productivité oublie que les gens se fatiguent ?
+- **RF233 · moderate:** Quelle question devrait-on poser avant d’ajouter une nouvelle tâche ?
+- **RF234 · moderate:** Quel savoir devient utile au moment le moins prévu ?
+- **RF235 · moderate:** Quelle compétence mérite plus de pratique et moins de théorie ?
+- **RF236 · moderate:** Quel défaut de présentation empêche d’écouter une bonne idée ?
+- **RF237 · moderate:** Quelle habitude d’étude donne surtout l’impression de travailler ?
+- **RF238 · moderate:** Quel mot compliqué cache souvent une idée simple ?
+- **RF239 · moderate:** Quelle tâche devrait pouvoir être refusée sans passer pour paresseux ?
+- **RF240 · moderate:** Quel apprentissage gagne à être fait à plusieurs ?
+- **RF241 · moderate:** Quelle règle scolaire récompense surtout la conformité ?
+- **RF242 · moderate:** Quelle chose devrait-on expliquer avant de demander de mémoriser ?
+- **RF243 · moderate:** Quel signe distingue une pause utile d’une distraction épuisante ?
+- **RF244 · moderate:** Quelle compétence se transmet mieux par une histoire ?
+- **RF245 · moderate:** Quel objectif gagne à rester petit ?
+- **RF246 · moderate:** Quelle question un débutant pose-t-il plus facilement qu’un expert ?
+- **RF247 · moderate:** Quelle tâche devient moins efficace quand on la mesure constamment ?
+- **RF248 · moderate:** Quel apprentissage mérite qu’on accepte d’avoir l’air ridicule ?
+- **RF249 · moderate:** Quelle expression professionnelle faudrait-il traduire en mots simples ?
+- **RF250 · moderate:** Quelle erreur peut signaler qu’on essaie quelque chose de nouveau ?
+- **RF251 · moderate:** Quel aspect d’un travail mérite d’être appris avant d’être évalué ?
+- **RF252 · moderate:** Quelle habitude aide à reprendre après une interruption ?
+- **RF253 · moderate:** Quelle connaissance devient trompeuse quand on la répète sans contexte ?
+- **RF254 · moderate:** Quel signe montre qu’un projet a besoin de moins d’idées ?
+- **RF255 · moderate:** Quelle règle facilite le travail de l’un en compliquant celui des autres ?
+- **RF256 · moderate:** Quel apprentissage devrait laisser une place à l’improvisation ?
+- **RF257 · moderate:** Quelle tâche gagne à être commencée avant d’être parfaitement comprise ?
+- **RF258 · moderate:** Quel outil transforme parfois un problème simple en système compliqué ?
+- **RF259 · moderate:** Quelle question devrait-on pouvoir poser même après plusieurs années ?
+- **RF260 · moderate:** Quelle réussite mérite de rester collective ?
+- **RF261 · stretch:** Quelle forme d’excellence devient difficile à transmettre aux autres ?
+- **RF262 · stretch:** Quel effort inutile nous rassure malgré tout ?
+- **RF263 · stretch:** Quelle compétence risque de perdre sa valeur quand on veut la vendre ?
+- **RF264 · stretch:** Quel savoir donne trop facilement l’impression de tout comprendre ?
+- **RF265 · stretch:** Quelle erreur faut-il laisser faire pour permettre d’apprendre ?
+- **RF266 · stretch:** Quelle règle d’évaluation confond rapidité et compréhension ?
+- **RF267 · stretch:** Quel travail mérite d’être bien fait même s’il n’est jamais remarqué ?
+- **RF268 · stretch:** Quelle limite rend la créativité plus facile ?
+- **RF269 · stretch:** Quel conseil professionnel devient mauvais quand tout le monde le suit ?
+- **RF270 · stretch:** Quelle certitude faut-il abandonner pour commencer à progresser ?
+- **RF271 · stretch:** Quelle réussite peut cacher une méthode impossible à reproduire ?
+- **RF272 · stretch:** Quel apprentissage change surtout la manière de poser les questions ?
+- **RF273 · stretch:** Quelle responsabilité devrait venir avec le droit de décider ?
+- **RF274 · stretch:** Quel savoir vaut davantage quand on reconnaît ses limites ?
+- **RF275 · stretch:** Quelle ambition peut-on poursuivre sans transformer chaque plaisir en objectif ?
+
+### Food and habits / Alimentation et habitudes
+
+- **RF027 · easy:** Que mettez-vous dans un sandwich préparé en deux minutes ?
+- **RF028 · easy:** Quel aliment préférez-vous manger avec les doigts ?
+- **RF029 · easy:** Quelle boisson trouvez-vous franchement surcotée ?
+- **RF030 · easy:** Quel ingrédient peut gâcher un plat que vous aimez ?
+- **RF031 · moderate:** Quel plat est meilleur réchauffé que fraîchement préparé ?
+- **RF032 · moderate:** Quelle règle à table vous paraît inutile ?
+- **RF033 · moderate:** Vous ouvrez le réfrigérateur sans avoir faim. Que cherchez-vous ?
+- **RF034 · stretch:** Quel aliment perd tout son intérêt quand il ramollit ?
+- **RF276 · easy:** Quel fruit mérite davantage de popularité ?
+- **RF277 · easy:** Quel légume accuse-t-on injustement d’être mauvais ?
+- **RF278 · easy:** Quel dessert vous paraît trop sucré ?
+- **RF279 · easy:** Quelle sauce améliore presque tout ?
+- **RF280 · easy:** Quel aliment devrait être servi plus croustillant ?
+- **RF281 · easy:** Quelle boisson est meilleure sans glaçons ?
+- **RF282 · easy:** Quel petit-déjeuner vous semble triste ?
+- **RF283 · easy:** Quel aliment aime-t-on surtout pour sa texture ?
+- **RF284 · easy:** Quel plat se mange mieux avec une cuillère ?
+- **RF285 · easy:** Quelle association salée vous paraît imbattable ?
+- **RF286 · easy:** Quel gâteau est meilleur sans glaçage ?
+- **RF287 · easy:** Quelle odeur donne faim instantanément ?
+- **RF288 · easy:** Quel aliment mérite une portion plus généreuse ?
+- **RF289 · easy:** Quelle garniture est toujours trop abondante ?
+- **RF290 · easy:** Quel aliment froid devrait le rester ?
+- **RF291 · easy:** Quel ustensile est étonnamment agréable à utiliser ?
+- **RF292 · easy:** Quelle boisson chaude mérite d’être moins chère ?
+- **RF293 · easy:** Quel aliment est plus amusant à préparer qu’à manger ?
+- **RF294 · easy:** Quel fruit est trop pénible à éplucher ?
+- **RF295 · easy:** Quelle épice utilisez-vous volontiers dans un plat simple ?
+- **RF296 · easy:** Quel dessert n’a pas besoin d’être décoré ?
+- **RF297 · easy:** Quel plat rend les légumes plus convaincants ?
+- **RF298 · easy:** Quelle boisson vous semble meilleure dans un verre précis ?
+- **RF299 · easy:** Quel aliment a un nom plus appétissant que son goût ?
+- **RF300 · easy:** Quel reste de repas mérite une seconde chance ?
+- **RF301 · easy:** Quelle chose grignote-t-on trop facilement sans y penser ?
+- **RF302 · easy:** Quel plat devrait être proposé en petite portion aussi ?
+- **RF303 · easy:** Quel aliment est meilleur un peu brûlé ?
+- **RF304 · easy:** Quelle saveur vous paraît injustement mal aimée ?
+- **RF305 · easy:** Quel aliment transforme un repas en occasion spéciale ?
+- **RF306 · moderate:** Quelle habitude de restaurant vous semble inutilement théâtrale ?
+- **RF307 · moderate:** Quel ingrédient rend parfois un plat moins bon en voulant l’améliorer ?
+- **RF308 · moderate:** Quelle recette devrait autoriser davantage d’improvisation ?
+- **RF309 · moderate:** Quel plat simple est souvent trop compliqué par les restaurants ?
+- **RF310 · moderate:** Quelle règle culinaire défendez-vous sans argument très solide ?
+- **RF311 · moderate:** Quel aliment vaut la peine de salir plusieurs casseroles ?
+- **RF312 · moderate:** Quelle chose mange-t-on surtout parce qu’elle accompagne autre chose ?
+- **RF313 · moderate:** Quel plat mérite qu’on attende qu’il refroidisse ?
+- **RF314 · moderate:** Quelle manière de servir change le plaisir de manger ?
+- **RF315 · moderate:** Quel aliment paraît luxueux surtout grâce à sa présentation ?
+- **RF316 · moderate:** Quelle habitude à table aide vraiment à partager un repas ?
+- **RF317 · moderate:** Quel ingrédient mérite d’être essayé avant d’être rejeté ?
+- **RF318 · moderate:** Quel aliment devient moins intéressant quand il est trop parfait ?
+- **RF319 · moderate:** Quelle boisson promet plus de fraîcheur qu’elle n’en apporte ?
+- **RF320 · moderate:** Quelle association sucrée-salée défendriez-vous devant un sceptique ?
+- **RF321 · moderate:** Quel plat se prête mal aux livraisons ?
+- **RF322 · moderate:** Quelle préparation mérite un nom moins prétentieux ?
+- **RF323 · moderate:** Quel aliment gagne à être mangé sans téléphone ?
+- **RF324 · moderate:** Quelle petite portion donne plus de satisfaction qu’une grande ?
+- **RF325 · moderate:** Quel plat ferait un meilleur goûter qu’un dîner ?
+- **RF326 · moderate:** Quelle chose devrait-on pouvoir commander sans accompagnement obligatoire ?
+- **RF327 · moderate:** Quel aliment perd son charme quand on le rend trop pratique ?
+- **RF328 · moderate:** Quelle saveur finit par lasser malgré une première bouchée délicieuse ?
+- **RF329 · moderate:** Quel plat révèle le talent de quelqu’un avec très peu d’ingrédients ?
+- **RF330 · moderate:** Quelle boisson ne mérite pas tout le matériel qu’on lui consacre ?
+- **RF331 · moderate:** Quel ingrédient devrait rester facultatif plutôt que devenir automatique ?
+- **RF332 · moderate:** Quel plat supporte mieux l’attente qu’on ne le croit ?
+- **RF333 · moderate:** Quelle coutume de repas vous semble accueillante pour les nouveaux venus ?
+- **RF334 · moderate:** Quel aliment ferait un cadeau plus sympathique que des fleurs ?
+- **RF335 · moderate:** Quelle habitude alimentaire gardez-vous simplement par plaisir ?
+- **RF336 · stretch:** Quel raffinement culinaire vous semble surtout compliqué ?
+- **RF337 · stretch:** Quelle règle de table protège une tradition plutôt que le plaisir ?
+- **RF338 · stretch:** Quel aliment mérite d’être jugé sans regarder son prix ?
+- **RF339 · stretch:** Quelle envie de manger vient parfois d’autre chose que de la faim ?
+- **RF340 · stretch:** Quel plat perd son identité quand on change trop ses ingrédients ?
+- **RF341 · stretch:** Quelle habitude de partage rend un repas moins équitable ?
+- **RF342 · stretch:** Quel goût avez-vous appris à aimer sans vouloir l’aimer au départ ?
+- **RF343 · stretch:** Quelle chose « authentique » peut-on quand même préférer autrement ?
+- **RF344 · stretch:** Quel produit fait payer son histoire plus que son goût ?
+- **RF345 · stretch:** Quelle préférence alimentaire mérite qu’on cesse de la commenter ?
+- **RF346 · stretch:** Quel effort d’hôte peut mettre les invités mal à l’aise ?
+- **RF347 · stretch:** Quelle règle de cuisine gagnerait à être considérée comme un conseil ?
+- **RF348 · stretch:** Quel aliment mérite qu’on accepte une apparence imparfaite ?
+- **RF349 · stretch:** Quelle habitude transforme un repas partagé en travail pour une seule personne ?
+- **RF350 · stretch:** Quel plaisir alimentaire n’a besoin d’aucune justification ?
+
+### Leisure and culture / Loisirs et culture
+
+- **RF035 · easy:** Quel genre de film vous fait fuir immédiatement ?
+- **RF036 · easy:** Quel plaisir culturel défendez-vous même quand on le dit mauvais ?
+- **RF037 · easy:** Que dessinez-vous spontanément sur un coin de papier ?
+- **RF038 · moderate:** Quel divertissement s’améliore quand on arrête de se prendre au sérieux ?
+- **RF039 · moderate:** Vous inventez un nom pour un groupe de musique. Lequel choisissez-vous ?
+- **RF040 · moderate:** Quel jeu proposeriez-vous pendant une coupure d’Internet ?
+- **RF041 · moderate:** Quel détail gâche immédiatement une sortie au cinéma ?
+- **RF042 · stretch:** Quel loisir gagnerait à rester un loisir plutôt qu’un métier ?
+- **RF351 · easy:** Quel instrument aimeriez-vous savoir jouer juste pour vous amuser ?
+- **RF352 · easy:** Quelle chanson mérite une version plus courte ?
+- **RF353 · easy:** Quel sport est plus amusant à pratiquer qu’à regarder ?
+- **RF354 · easy:** Quel costume de fiction serait le moins pratique dans la vraie vie ?
+- **RF355 · easy:** Quel genre de jeu vous rend trop compétitif ?
+- **RF356 · easy:** Quelle activité fait oublier de regarder l’heure ?
+- **RF357 · easy:** Quel accessoire rend un déguisement immédiatement reconnaissable ?
+- **RF358 · easy:** Quelle danse semble amusante même sans savoir la pratiquer ?
+- **RF359 · easy:** Quel livre mérite une couverture moins intimidante ?
+- **RF360 · easy:** Quelle activité paraît calme mais fait transpirer ?
+- **RF361 · easy:** Quel bruit pourrait servir de sonnerie amusante ?
+- **RF362 · easy:** Quelle chanson fonctionne mieux chantée faux entre amis ?
+- **RF363 · easy:** Quel spectacle mérite d’être vu même de loin ?
+- **RF364 · easy:** Quelle activité est meilleure sans classement ?
+- **RF365 · easy:** Quel type de vidéo vous fait sourire malgré vous ?
+- **RF366 · easy:** Quelle règle de jeu oublie-t-on toujours ?
+- **RF367 · easy:** Quel genre de personnage vous lasse rapidement ?
+- **RF368 · easy:** Quelle activité manuelle donne vite un résultat satisfaisant ?
+- **RF369 · easy:** Quel sport mérite plus de spectateurs ?
+- **RF370 · easy:** Quel livre choisiriez-vous uniquement pour son titre ?
+- **RF371 · easy:** Quelle musique rend une tâche banale plus dramatique ?
+- **RF372 · easy:** Quel objet ferait un trophée ridicule mais convoité ?
+- **RF373 · easy:** Quelle activité devient amusante quand il pleut ?
+- **RF374 · easy:** Quel rôle de cinéma aimeriez-vous jouer pour une seule scène ?
+- **RF375 · easy:** Quelle émission aurait besoin d’un épisode de moins ?
+- **RF376 · easy:** Quel jeu mérite un mode sans élimination ?
+- **RF377 · easy:** Quelle activité créative tolère très bien les débutants ?
+- **RF378 · easy:** Quel instrument devrait avoir son solo plus souvent ?
+- **RF379 · easy:** Quelle activité rend le silence agréable ?
+- **RF380 · easy:** Quel thème ferait une soirée déguisée facile à préparer ?
+- **RF381 · moderate:** Quel loisir mérite d’être essayé sans acheter tout le matériel ?
+- **RF382 · moderate:** Quelle œuvre gagnerait à être découverte sans bande-annonce ?
+- **RF383 · moderate:** Quel spectacle perd son charme quand tout est parfaitement prévu ?
+- **RF384 · moderate:** Quelle règle rend un jeu plus convivial mais moins compétitif ?
+- **RF385 · moderate:** Quel personnage aurait dû rester mystérieux ?
+- **RF386 · moderate:** Quelle activité devient pénible dès qu’on veut la publier ?
+- **RF387 · moderate:** Quel film donnerait un jeu de société amusant ?
+- **RF388 · moderate:** Quelle mauvaise critique vous donne parfois envie de découvrir une œuvre ?
+- **RF389 · moderate:** Quel genre de talent impressionne surtout ceux qui ne le pratiquent pas ?
+- **RF390 · moderate:** Quelle activité mérite qu’on en profite sans photographier le résultat ?
+- **RF391 · moderate:** Quel cliché de fiction vous plaît malgré sa répétition ?
+- **RF392 · moderate:** Quelle compétition serait plus drôle si le public participait ?
+- **RF393 · moderate:** Quel loisir aide à apprécier les petits progrès ?
+- **RF394 · moderate:** Quelle adaptation serait meilleure si elle changeait davantage l’histoire ?
+- **RF395 · moderate:** Quel personnage mérite une fin moins spectaculaire mais plus heureuse ?
+- **RF396 · moderate:** Quelle pratique artistique devrait être proposée sans objectif de performance ?
+- **RF397 · moderate:** Quel événement culturel gagnerait à durer moins longtemps ?
+- **RF398 · moderate:** Quel jeu change complètement selon les personnes autour de la table ?
+- **RF399 · moderate:** Quelle scène banale pourrait devenir une excellente comédie ?
+- **RF400 · moderate:** Quel loisir trouve-t-on sérieux seulement parce qu’il coûte cher ?
+- **RF401 · moderate:** Quelle musique accompagne mal une activité malgré son énergie ?
+- **RF402 · moderate:** Quel talent invisible rend un spectacle réussi ?
+- **RF403 · moderate:** Quelle activité préférez-vous découvrir sans tutoriel ?
+- **RF404 · moderate:** Quel genre de récit devient meilleur quand on connaît la fin ?
+- **RF405 · moderate:** Quelle compétition mériterait un prix pour le meilleur perdant ?
+- **RF406 · moderate:** Quel divertissement devrait proposer davantage de pauses ?
+- **RF407 · moderate:** Quelle activité peut rester passionnante sans jamais devenir une passion ?
+- **RF408 · moderate:** Quel personnage ferait un excellent arbitre de dispute banale ?
+- **RF409 · moderate:** Quelle œuvre mérite d’être aimée sans être analysée ?
+- **RF410 · moderate:** Quel jeu devient moins intéressant quand tout le monde optimise ?
+- **RF411 · stretch:** Quelle œuvre peut-on apprécier sans vouloir la recommander ?
+- **RF412 · stretch:** Quel succès populaire a rendu un genre moins audacieux ?
+- **RF413 · stretch:** Quelle activité perd son intérêt quand on veut prouver qu’on la maîtrise ?
+- **RF414 · stretch:** Quel personnage détestable reste fascinant sans devenir admirable ?
+- **RF415 · stretch:** Quelle compétition récompense parfois le mauvais type d’effort ?
+- **RF416 · stretch:** Quel loisir révèle qu’on aime davantage préparer que pratiquer ?
+- **RF417 · stretch:** Quelle imperfection peut rendre une interprétation plus touchante ?
+- **RF418 · stretch:** Quel plaisir culturel est injustement considéré comme facile ?
+- **RF419 · stretch:** Quelle œuvre peut changer de sens sans avoir changé elle-même ?
+- **RF420 · stretch:** Quel jeu montre le mieux notre manière de gérer la frustration ?
+- **RF421 · stretch:** Quelle qualité artistique devient un défaut quand elle prend toute la place ?
+- **RF422 · stretch:** Quel divertissement supporte mal qu’on le transforme en obligation sociale ?
+- **RF423 · stretch:** Quelle tradition de spectacle protège surtout les habitudes du public ?
+- **RF424 · stretch:** Quel talent appréciez-vous davantage depuis que vous savez sa difficulté ?
+- **RF425 · stretch:** Quelle œuvre mérite une seconde chance sans qu’on soit obligé de l’aimer ?
+
+### Choices and opinions / Choix et opinions
+
+- **RF043 · easy:** Quel objet trouvez-vous plus beau quand il vieillit ?
+- **RF044 · easy:** Vous choisissez une place dans un bus vide. Où vous asseyez-vous ?
+- **RF045 · moderate:** Quelle mode actuelle espérez-vous voir disparaître ?
+- **RF046 · moderate:** Quelle information devrait être écrite plus gros sur un emballage ?
+- **RF047 · moderate:** Quel petit effort devrait-on arrêter de féliciter ?
+- **RF048 · moderate:** Quelle chose gratuite paieriez-vous volontiers pour garder ?
+- **RF049 · stretch:** Quel objet serait plus utile partagé entre voisins qu’acheté individuellement ?
+- **RF050 · stretch:** Quel défaut devient attachant chez quelqu’un qu’on aime ?
+- **RF426 · easy:** Quelle couleur rend un objet banal plus joyeux ?
+- **RF427 · easy:** Quel objet mérite de revenir à la mode ?
+- **RF428 · easy:** Quelle chose petite vaut mieux que sa version géante ?
+- **RF429 · easy:** Quel mot devrait retrouver sa place dans les conversations ?
+- **RF430 · easy:** Quelle odeur mérite d’exister en bougie ?
+- **RF431 · easy:** Quel bruit devrait avoir un bouton de volume ?
+- **RF432 · easy:** Quelle chose doit rester simple même quand on peut la personnaliser ?
+- **RF433 · easy:** Quel accessoire devrait être vendu séparément plutôt qu’imposé ?
+- **RF434 · easy:** Quelle qualité compte le plus dans un parapluie ?
+- **RF435 · easy:** Quel type de publicité vous fatigue immédiatement ?
+- **RF436 · easy:** Quelle chose est plus jolie sans logo ?
+- **RF437 · easy:** Quel objet mérite des couleurs moins ternes ?
+- **RF438 · easy:** Quelle mode ne comprenez-vous pas mais trouvez-vous amusante ?
+- **RF439 · easy:** Quel détail rend un emballage agréable à ouvrir ?
+- **RF440 · easy:** Quelle chose préférez-vous lourde plutôt que légère ?
+- **RF441 · easy:** Quel objet est devenu inutilement grand ?
+- **RF442 · easy:** Quelle décoration devrait être facile à enlever ?
+- **RF443 · easy:** Quel mot sonne plus élégant que ce qu’il désigne ?
+- **RF444 · easy:** Quelle petite dépense mérite d’être décidée sans comparaison interminable ?
+- **RF445 · easy:** Quel objet serait meilleur s’il était vendu à l’unité ?
+- **RF446 · easy:** Quelle chose devrait rester disponible en papier ?
+- **RF447 · easy:** Quel service devrait toujours permettre de parler à une personne ?
+- **RF448 · easy:** Quel accessoire paraît utile uniquement quand on l’a oublié ?
+- **RF449 · easy:** Quel cadeau banal peut quand même faire très plaisir ?
+- **RF450 · easy:** Quelle chose devient moins pratique quand elle devient trop fine ?
+- **RF451 · easy:** Quel produit mérite un nom qui explique vraiment son usage ?
+- **RF452 · easy:** Quelle couleur choisiriez-vous pour rendre une salle d’attente moins triste ?
+- **RF453 · easy:** Quel objet devrait être plus simple à prêter ?
+- **RF454 · easy:** Quelle chose devrait exister en format plus petit ?
+- **RF455 · easy:** Quel détail vous donne envie de garder un emballage ?
+- **RF456 · moderate:** Quelle option payante devrait être incluse dans le prix ?
+- **RF457 · moderate:** Quel choix mérite moins de commentaires des autres ?
+- **RF458 · moderate:** Quelle nouveauté ressemble surtout à un retour en arrière ?
+- **RF459 · moderate:** Quel service devrait expliquer ce qu’il ne fait pas ?
+- **RF460 · moderate:** Quelle règle publique deviendrait plus claire avec un exemple ?
+- **RF461 · moderate:** Quel achat peut attendre même quand on peut se le permettre ?
+- **RF462 · moderate:** Quelle chose gagne de la valeur quand on lui consacre moins d’attention ?
+- **RF463 · moderate:** Quel objet devriez-vous pouvoir essayer avant de l’acheter ?
+- **RF464 · moderate:** Quelle décision mérite une nuit de réflexion plutôt qu’un avis immédiat ?
+- **RF465 · moderate:** Quel détail distingue une bonne affaire d’un achat inutile ?
+- **RF466 · moderate:** Quelle contrainte rend un choix plus facile ?
+- **RF467 · moderate:** Quel produit vend surtout la peur de manquer quelque chose ?
+- **RF468 · moderate:** Quelle chose ne devrait pas devenir un abonnement ?
+- **RF469 · moderate:** Quel prix serait plus acceptable s’il était expliqué clairement ?
+- **RF470 · moderate:** Quelle option devrait être désactivée par défaut ?
+- **RF471 · moderate:** Quel choix paraît personnel alors qu’il suit surtout une habitude collective ?
+- **RF472 · moderate:** Quelle petite liberté mérite qu’on accepte un peu de désordre ?
+- **RF473 · moderate:** Quel avantage devient agaçant quand on n’a pas demandé à l’avoir ?
+- **RF474 · moderate:** Quelle chose faut-il rendre plus facile à refuser ?
+- **RF475 · moderate:** Quel produit devrait indiquer sa durée de vie attendue ?
+- **RF476 · moderate:** Quelle économie immédiate complique souvent la suite ?
+- **RF477 · moderate:** Quel service perd son intérêt quand il cherche à tout faire ?
+- **RF478 · moderate:** Quelle décision devrait pouvoir être changée sans frais ?
+- **RF479 · moderate:** Quel objet gagne à être identique pour tout le monde ?
+- **RF480 · moderate:** Quelle règle serait mieux respectée si elle était plus courte ?
+- **RF481 · moderate:** Quel choix gagne à être fait au hasard ?
+- **RF482 · moderate:** Quelle comparaison donne l’impression de choisir sans vraiment aider ?
+- **RF483 · moderate:** Quel luxe devient moins attirant quand on en connaît l’entretien ?
+- **RF484 · moderate:** Quelle chose ne devrait pas avoir besoin d’une application ?
+- **RF485 · moderate:** Quel avantage vaut surtout parce que tout le monde ne l’a pas ?
+- **RF486 · stretch:** Quelle bonne idée devient mauvaise quand on veut l’imposer à tous ?
+- **RF487 · stretch:** Quel choix protège notre tranquillité en déplaçant le problème ailleurs ?
+- **RF488 · stretch:** Quelle chose apprécie-t-on davantage quand on cesse de la noter ?
+- **RF489 · stretch:** Quel compromis ressemble à un sacrifice seulement pour une des personnes ?
+- **RF490 · stretch:** Quelle règle devrait prévoir le droit à l’erreur ?
+- **RF491 · stretch:** Quel gain de liberté peut devenir une nouvelle responsabilité ?
+- **RF492 · stretch:** Quelle récompense finit par remplacer le plaisir qu’elle devait encourager ?
+- **RF493 · stretch:** Quel privilège présente-t-on trop facilement comme du bon sens ?
+- **RF494 · stretch:** Quelle chose perd sa valeur quand on cherche à lui donner un prix ?
+- **RF495 · stretch:** Quel progrès mérite qu’on conserve aussi une ancienne possibilité ?
+- **RF496 · stretch:** Quelle preuve de réussite ne vous impressionne pas ?
+- **RF497 · stretch:** Quel choix courageux peut avoir l’air peu ambitieux ?
+- **RF498 · stretch:** Quelle simplicité cache le travail compliqué de quelqu’un d’autre ?
+- **RF499 · stretch:** Quel confort collectif exige qu’on renonce à une petite préférence ?
+- **RF500 · stretch:** Quelle décision peut être généreuse même quand elle déçoit ?
+
+## Related ideas retained
+
+- **RF003:** Related to speaking prompt #119 (disproportionate annoyances); narrowed to a quick opinion about a sound.
+- **RF009:** Adjacent to speaking prompt #367 (household sounds); asks about an emotional preference without requesting a home description.
+- **RF011:** Related to speaking prompt #153 (a habitually late friend); asks for a personal tolerance rather than a conflict strategy.
+- **RF023:** Related to speaking prompt #54 (useful meetings); asks for one rule rather than a broad explanation.
+- **RF024:** Adjacent to speaking prompt #1530 (taking time to work well); asks for one activity that deserves a slower pace.
+- **RF042:** Related to speaking prompt #519 (turning a hobby into work); asks for a quick personal position.
+- **RF049:** Deliberate related idea to speaking prompt #212 (sharing equipment with neighbours); asks for a concrete object rather than a general position.
+
+## Release
+
+Apply the mode migration before the seed migration. The seed adds the broad theme records where needed and inserts French Rapid Fire rows only; it does not change existing speaking prompts. English expansion is separate. The full French bank is available in the development preview; production still reads public content from Supabase. No remote migration or deployment has been run.

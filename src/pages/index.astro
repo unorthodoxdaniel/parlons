@@ -3,12 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Roulette from '../components/Roulette.astro';
+import PracticeNav from '../components/PracticeNav.astro';
 ---
 
 <Layout>
   <Header />
 
   <main class="site-shell">
+    <PracticeNav active="speaking" />
     <Roulette />
   </main>
 

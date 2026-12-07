@@ -108,6 +108,7 @@ import {
 
 <script>
   import {authClient} from '../lib/auth-client';
+  import { isMissingModeColumn } from '../lib/prompt-mode';
   import {hidePrompt, hiddenPromptIds} from '../lib/practice-data';
   import {INTENT_KEY, parseIntent, spokenMilliseconds, replaySettings, validSessionId} from '../lib/practice-rules';
   import { SessionSound } from '../lib/sound';
@@ -374,10 +375,17 @@ import {
     const rows: { id: number; text: string; created_at: string | null; languages: { code: string } | null; themes: { key: string } | null }[] = [];
     // Supabase limits each response; page through stable ids so every prompt
     // remains eligible rather than silently sampling the first page only.
+    let legacySchema = false;
     for (let offset = 0; ; offset += 500) {
-      const result = await supabase.from('prompts')
-        .select('id, text, created_at, languages(code), themes(key)').order('id')
-        .range(offset, offset + 499).abortSignal(AbortSignal.timeout(15000));
+      let query = supabase.from('prompts')
+        .select('id, text, created_at, languages(code), themes(key)').order('id');
+      if (!legacySchema) query = query.eq('mode', 'speaking');
+      const result = await query.range(offset, offset + 499).abortSignal(AbortSignal.timeout(15000));
+      // Allow the app to ship before the additive migration. Only a missing
+      // mode column permits fallback; other errors must stay visible.
+      if (offset === 0 && !legacySchema && isMissingModeColumn(result.error)) {
+        legacySchema = true; offset = -500; continue;
+      }
       if (result.error) return { data: [], error: result.error };
       rows.push(...result.data);
       if (result.data.length < 500) return { data: rows, error: null };
@@ -401,7 +409,8 @@ import {
           ? [{ id: row.id, text: row.text, createdAt: row.created_at, lang: row.languages.code, theme: row.themes.key }]
           : [],
       );
-      state.themes = themes.data;
+      const availableThemes = new Set(state.prompts.map(prompt => prompt.theme));
+      state.themes = themes.data.filter(theme => availableThemes.has(theme.key));
       state.load = 'ready';
       renderThemeOptions();
     }

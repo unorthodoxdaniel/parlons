@@ -77,3 +77,10 @@ their `PUBLIC_AUTH_GOOGLE` / `PUBLIC_AUTH_APPLE` flags are enabled. No private
 history or saved-prompt tables are introduced in this batch.
 
 Private practice: [tutorial](docs/private-practice.md), [backlog](docs/backlog.md), and [launch checklist](docs/before-launch.md).
+
+## Rapid Fire
+
+The new `/rapid-fire/` mode, development bank preview, theme filters and end-of-round
+question choices are documented in [Rapid Fire](docs/rapid-fire.md). Review all
+500 French questions in [the bank review](docs/rapid-fire-bank.md). Mode and seed
+migrations are prepared; see the documented release order before deployment.

@@ -1,0 +1,463 @@
+---
+import T from './T.astro';
+import Icon from './Icon.astro';
+import { ui, themeName } from '../i18n/ui';
+import { PRACTICE_LANGUAGES } from '../lib/roulette';
+import { RAPID_DURATIONS, RAPID_THEMES } from '../lib/rapid-fire';
+---
+<noscript><p><T k="rapidNoScript" /></p></noscript>
+<div id="rapid-fire" class="rapid-fire" data-phase="idle">
+  <div class="sound-controls">
+    <button type="button" id="rapid-sound" aria-pressed="false"><Icon name="speaker" /><span id="rapid-sound-label"><T k="soundOff" /></span></button>
+    <p id="rapid-sound-error" role="status" hidden><T k="soundError" /></p>
+  </div>
+  <fieldset id="rapid-settings" class="settings">
+    <legend class="sr-only"><T k="settingsHeading" /></legend>
+    <div class="field">
+      <label for="rapid-language" class="eyebrow"><T k="practiceLanguage" /></label>
+      <select id="rapid-language" autocomplete="off">
+        <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage}>{ui.en.chooseLanguage}</option>
+        {PRACTICE_LANGUAGES.map(language => <option value={language.value} lang={language.value}>{language.label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="rapid-theme" class="eyebrow"><T k="theme" /></label>
+      <select id="rapid-theme" autocomplete="off">
+        <option value="all" data-en={ui.en.rapidAllThemes} data-fr={ui.fr.rapidAllThemes}>{ui.en.rapidAllThemes}</option>
+        {RAPID_THEMES.map(key => {
+          const names = themeName(key, key);
+          return <option value={key} data-en={names.en} data-fr={names.fr}>{names.en}</option>;
+        })}
+      </select>
+    </div>
+    <div class="field">
+      <p id="rapid-duration-label" class="eyebrow"><T k="rapidDuration" /></p>
+      <div class="durations" role="group" aria-labelledby="rapid-duration-label">
+        {RAPID_DURATIONS.map(seconds => <button type="button" data-duration={seconds} aria-pressed={seconds === 10 ? 'true' : 'false'}><T k={`rapidSeconds${seconds}`} /></button>)}
+      </div>
+    </div>
+  </fieldset>
+  <p id="rapid-samples-note" class="sample-note" hidden><T k="rapidBankPreview" /></p>
+  <section class="stage" aria-labelledby="rapid-heading">
+    <h1 id="rapid-heading"><T k="rapidHeading" /></h1>
+    <div id="rapid-intro"><p class="lead"><T k="rapidIntro" /></p></div>
+    <p id="rapid-status" role="status" aria-live="polite"><T k="rapidChooseLanguage" /></p>
+    <button id="rapid-retry" type="button" class="text-action" hidden><T k="retry" /></button>
+    <button id="rapid-start" type="button" class="text-action primary" disabled><T k="rapidStart" /></button>
+    {import.meta.env.DEV && <button id="rapid-samples" type="button" class="text-action samples-action"><T k="rapidTrySamples" /></button>}
+    <div id="rapid-live" hidden>
+      <p id="rapid-question-count" class="meta"><T k="rapidQuestion" /> <span id="rapid-number">1</span></p>
+      <p id="rapid-question" class="prompt-text" aria-live="polite" aria-atomic="true"></p>
+      <div id="rapid-timing" data-urgency="normal">
+        <p id="rapid-clock" role="timer" aria-live="off">03</p>
+        <div class="timer-progress" aria-hidden="true"><span id="rapid-progress"></span></div>
+        <p id="rapid-final" class="meta" hidden><T k="rapidFinalSeconds" /></p>
+      </div>
+      <p id="rapid-paused" role="status" hidden><T k="paused" /></p>
+      <div class="actions">
+        <button id="rapid-pause" type="button" class="text-action"><T k="pause" /></button>
+        <button id="rapid-skip" type="button" class="text-action"><T k="rapidSkip" /></button>
+        <button id="rapid-end" type="button" class="text-action"><T k="rapidEnd" /></button>
+      </div>
+    </div>
+    <div id="rapid-summary" hidden>
+      <dl class="summary">
+        <div><dt><T k="rapidPresented" /></dt><dd id="rapid-presented">0</dd></div>
+        <div><dt><T k="rapidSkipped" /></dt><dd id="rapid-skipped">0</dd></div>
+        <div><dt><T k="rapidActiveTime" /></dt><dd id="rapid-active">00:00</dd></div>
+      </dl>
+      <p class="note"><T k="rapidNoHistory" /></p>
+      <h2><T k="rapidReview" /></h2>
+      <ol id="rapid-review" class="question-list"></ol>
+    </div>
+    <button id="rapid-switch-all" type="button" class="text-action" hidden><T k="rapidSwitchAll" /></button>
+    <button id="rapid-repeat" type="button" class="text-action" hidden><T k="rapidRepeat" /></button>
+  </section>
+  <details id="rapid-preferences" hidden>
+    <summary><T k="rapidPreferences" /></summary>
+    <p id="rapid-preferences-empty" class="note"><T k="rapidPreferencesEmpty" /></p>
+    <ul id="rapid-saved-questions" class="question-list"></ul>
+  </details>
+  <p id="rapid-feedback-status" class="storage-note" role="status"><T k="rapidFeedbackLocal" /></p>
+  <p class="storage-note"><T k="rapidRecentNote" /></p>
+</div>
+<script>
+  import { createClient } from '@supabase/supabase-js';
+  import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from 'astro:env/client';
+  import { t, type UiKey } from '../i18n/ui';
+  import { Countdown, clockText } from '../lib/timer';
+  import { SessionSound } from '../lib/sound';
+  import { changeFeedback, emptyFeedback, parseFeedback, roundPool, type Feedback, type FeedbackAction } from '../lib/rapid-feedback';
+  import { initialPracticeLanguage } from '../lib/roulette';
+  import { RapidDeck, RAPID_DURATIONS, parseRecent, timerStage, type RapidPrompt, type Difficulty } from '../lib/rapid-fire';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('rapid-fire');
+  const theme = $<HTMLSelectElement>('rapid-theme');
+  const language = $<HTMLSelectElement>('rapid-language');
+  const settings = $<HTMLFieldSetElement>('rapid-settings');
+  const startButton = $<HTMLButtonElement>('rapid-start');
+  const sampleButton = document.getElementById('rapid-samples') as HTMLButtonElement | null;
+  const soundButton = $<HTMLButtonElement>('rapid-sound');
+  const pauseButton = $<HTMLButtonElement>('rapid-pause');
+  const skipButton = $<HTMLButtonElement>('rapid-skip');
+  const status = $('rapid-status');
+  const timer = new Countdown();
+  const sound = new SessionSound();
+  const client = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  // The opening is deliberately independent of the question loop. Its length
+  // and presentation can change without changing timers, selection or storage.
+  const OPENING_SECONDS = 3;
+  const feedbackMemory = new Map<string, Feedback>();
+  let feedback: Feedback = {};
+  let round: { prompt: RapidPrompt; skipped: boolean }[] = [];
+  let storageFailed = false;
+  let seconds = 10;
+  let phase: 'idle' | 'opening' | 'speaking' | 'summary' = 'idle';
+  let prompts: RapidPrompt[] = [];
+  let deck = new RapidDeck([]);
+  let recent: number[] = [];
+  let presented = 0, skipped = 0, activeMs = 0, lastRemaining = 0, lastSecond = -1;
+  let interval: ReturnType<typeof setInterval> | undefined;
+  let loading = false, loadFailed = false, samples = false;
+  let request = 0;
+  let controller: AbortController | undefined;
+  const active = () => phase === 'opening' || phase === 'speaking';
+  const recentKey = () => `parlons:rapid-fire:seen:${samples ? 'samples:' : ''}${language.value}`;
+  function readRecent() { try { return parseRecent(localStorage.getItem(recentKey())); } catch { return []; } }
+  function remember(id: number) {
+    recent = [...recent.filter(value => value !== id), id].slice(-10000);
+    try { localStorage.setItem(recentKey(), JSON.stringify(recent)); } catch { /* Practice works without storage. */ }
+  }
+  function note(key?: UiKey) { status.innerHTML = key ? t(key) : ''; }
+  const feedbackKey = () => `parlons:rapid-fire:feedback:${samples ? 'samples:' : ''}${language.value}`;
+  function readChoices() {
+    const cached = feedbackMemory.get(feedbackKey());
+    if (cached) { feedback = cached; return; }
+    try { feedback = parseFeedback(localStorage.getItem(feedbackKey())); } catch { feedback = {}; }
+    feedbackMemory.set(feedbackKey(), feedback);
+  }
+  function saveChoices(announce = false) {
+    feedbackMemory.set(feedbackKey(), feedback);
+    try { localStorage.setItem(feedbackKey(), JSON.stringify(feedback)); storageFailed = false; }
+    catch { storageFailed = true; }
+    if (announce || storageFailed) $('rapid-feedback-status').innerHTML = t(storageFailed ? 'rapidFeedbackSession' : 'rapidFeedbackSaved');
+  }
+  const selectedPrompts = () => prompts.filter(prompt => theme.value === 'all' || prompt.theme === theme.value);
+  function setupDeck(repeat = false) {
+    recent = readRecent(); readChoices();
+    deck = new RapidDeck(roundPool(selectedPrompts(), recent, feedback, Date.now(), repeat));
+  }
+  function renderQuestionList(list: HTMLElement, entries: {prompt: RapidPrompt; skipped: boolean}[]) {
+    const fragment = document.createDocumentFragment();
+    for (const { prompt, skipped: wasSkipped } of entries) {
+      const item = document.createElement('li');
+      const state = feedback[prompt.id] ?? emptyFeedback();
+      item.dataset.hidden = String(state.hidden);
+      const text = document.createElement('p'); text.lang = prompt.lang; text.className = 'review-prompt'; text.textContent = prompt.text; item.append(text);
+      if (wasSkipped) { const label = document.createElement('span'); label.className = 'meta'; label.innerHTML = t('rapidReviewSkipped'); item.append(label); }
+      const actions = document.createElement('div'); actions.className = 'feedback-actions';
+      for (const action of ['like', 'hide', 'later'] as const) {
+        const button = document.createElement('button'); button.type = 'button'; button.dataset.feedbackAction = action; button.dataset.promptId = String(prompt.id);
+        const pressed = action === 'like' ? state.liked : action === 'hide' ? state.hidden : state.revisitAt !== null;
+        button.setAttribute('aria-pressed', String(pressed));
+        button.innerHTML = t(action === 'like' ? state.liked ? 'rapidLiked' : 'rapidLike' : action === 'hide' ? state.hidden ? 'rapidUnhide' : 'rapidHide' : state.revisitAt !== null ? 'rapidCancelLater' : 'rapidLater');
+        actions.append(button);
+      }
+      item.append(actions);
+      if (state.revisitAt !== null) {
+        const date = document.createElement('p'); date.className = 'meta'; date.innerHTML = t('rapidRevisitDate');
+        const time = document.createElement('time'); time.dateTime = new Date(state.revisitAt).toISOString();
+        time.textContent = new Intl.DateTimeFormat(document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en', { dateStyle: 'medium' }).format(state.revisitAt);
+        date.append(' ', time); item.append(date);
+      }
+      fragment.append(item);
+    }
+    list.replaceChildren(fragment);
+  }
+  function renderReview() {
+    renderQuestionList($('rapid-review'), round);
+    const saved = prompts.filter(prompt => { const choice = feedback[prompt.id]; return choice && (choice.liked || choice.hidden || choice.revisitAt !== null); });
+    renderQuestionList($('rapid-saved-questions'), saved.map(prompt => ({prompt, skipped: false})));
+    $('rapid-preferences-empty').hidden = saved.length > 0;
+  }
+  function availability() {
+    const ready = !loading && !!language.value && deck.size > 0;
+    startButton.disabled = !ready;
+    const repeatable = roundPool(selectedPrompts(), [], feedback).length;
+    $('rapid-repeat').hidden = loading || !repeatable || deck.size > 0;
+    $('rapid-switch-all').hidden = theme.value === 'all' || loading || deck.size > 0;
+    $('rapid-retry').hidden = !loadFailed;
+    if (loading) note('loading');
+    else if (!language.value) note('rapidChooseLanguage');
+    else if (loadFailed) note('rapidLoadError');
+    else if (!selectedPrompts().length) note('rapidEmpty');
+    else if (!repeatable) note('rapidFilteredOut');
+    else if (!deck.size) note('rapidExhausted');
+    else note();
+  }
+  function controls() {
+    root.dataset.phase = phase;
+    settings.disabled = active();
+    $('rapid-preferences').hidden = phase !== 'summary';
+    if (sampleButton) sampleButton.hidden = active();
+    $('rapid-live').hidden = !active();
+    $('rapid-intro').hidden = active() || phase === 'summary';
+    $('rapid-summary').hidden = phase !== 'summary';
+    startButton.hidden = active();
+    $('rapid-heading').innerHTML = t(phase === 'summary' ? 'rapidSummary' : phase === 'opening' ? 'rapidReady' : phase === 'speaking' ? 'speaking' : 'rapidHeading');
+    startButton.innerHTML = t(phase === 'summary' ? 'rapidAgain' : 'rapidStart');
+    $('rapid-question-count').hidden = phase !== 'speaking';
+    skipButton.hidden = phase !== 'speaking';
+    $('rapid-paused').hidden = !active() || !timer.paused;
+    pauseButton.innerHTML = t(timer.paused ? 'resume' : 'pause');
+  }
+  function collect() {
+    if (phase !== 'speaking') return;
+    const remaining = timer.remaining();
+    activeMs += Math.max(0, lastRemaining - remaining);
+    lastRemaining = remaining;
+  }
+  function finish() {
+    collect(); clearInterval(interval); interval = undefined;
+    phase = 'summary';
+    $('rapid-presented').textContent = String(presented);
+    $('rapid-skipped').textContent = String(skipped);
+    $('rapid-active').textContent = clockText(activeMs);
+    controls(); renderReview(); availability();
+    // Keep keyboard users on a visible action when live controls disappear.
+    if (!$('rapid-repeat').hidden) $('rapid-repeat').focus();
+    else startButton.focus();
+  }
+  function reveal() {
+    const prompt = deck.next();
+    if (!prompt) { finish(); return; }
+    phase = 'speaking'; presented++;
+    remember(prompt.id);
+    round.push({ prompt, skipped: false });
+    if (feedback[prompt.id]?.revisitAt != null) { feedback[prompt.id].revisitAt = null; saveChoices(); }
+    $('rapid-question').textContent = prompt.text;
+    $('rapid-question').lang = prompt.lang;
+    $('rapid-number').textContent = String(presented);
+    timer.start(seconds); lastRemaining = seconds * 1000; lastSecond = -1;
+    sound.play('rapidReveal'); controls(); paint();
+  }
+  function paint() {
+    const remaining = timer.remaining();
+    const displayed = Math.ceil(remaining / 1000);
+    $('rapid-clock').textContent = String(displayed).padStart(2, '0');
+    $('rapid-progress').style.width = `${Math.max(0, Math.min(100, remaining / ((phase === 'opening' ? OPENING_SECONDS : seconds) * 1000) * 100))}%`;
+    $('rapid-timing').dataset.urgency = phase === 'opening' ? 'normal' : timerStage(remaining, seconds);
+    $('rapid-final').hidden = phase !== 'speaking' || remaining > 3000;
+    if (!timer.paused && displayed !== lastSecond && displayed > 0) {
+      sound.play('countdown');
+      lastSecond = displayed;
+    }
+  }
+  function tick() {
+    if (!active() || timer.paused) return;
+    collect();
+    if (timer.remaining() === 0) { reveal(); return; }
+    paint();
+  }
+  function pause() {
+    if (!active()) return;
+    if (timer.paused) timer.resume();
+    else { collect(); timer.pause(); }
+    controls();
+  }
+  function begin(repeatBank = false) {
+    // Re-read cross-tab history before a new round. Explicit replay also works
+    // if the browser permits reading storage but refuses its removal.
+    setupDeck(repeatBank);
+    if (!deck.size || loading || !language.value) { availability(); return; }
+    presented = 0; skipped = 0; activeMs = 0; round = [];
+    phase = 'opening'; timer.start(OPENING_SECONDS); lastSecond = -1;
+    $('rapid-question').textContent = ''; $('rapid-question').removeAttribute('lang');
+    note(); $('rapid-repeat').hidden = true;
+    controls(); paint(); pauseButton.focus();
+    clearInterval(interval); interval = setInterval(tick, 50);
+  }
+
+  function updateThemeOptions() {
+    for (const option of Array.from(theme.options)) {
+      if (option.value === 'all') continue;
+      option.hidden = prompts.length > 0 && !prompts.some(prompt => prompt.theme === option.value);
+    }
+    if (theme.selectedOptions[0]?.hidden) theme.value = 'all';
+  }
+
+  async function load() {
+    const current = ++request;
+    controller?.abort(); controller = new AbortController();
+    prompts = []; setupDeck(); renderReview(); loadFailed = false;
+    if (!language.value) { loading = false; availability(); return; }
+    loading = true; availability();
+    try {
+      if (import.meta.env.DEV && samples) {
+        const { samplePrompts } = await import('../lib/rapid-fire-samples');
+        if (current !== request) return;
+        prompts = samplePrompts.filter(prompt => prompt.lang === language.value);
+      } else {
+        const loaded: RapidPrompt[] = [];
+        for (let offset = 0; ; offset += 500) {
+          const { data, error } = await client.from('prompts')
+            .select('id, text, difficulty, languages!inner(code), themes(key)')
+            .eq('mode', 'rapid_fire').eq('languages.code', language.value).order('id')
+            .range(offset, offset + 499).abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]));
+          if (current !== request) return;
+          if (error) throw error;
+          for (const row of data) {
+            if (!row.languages || !row.themes || !['easy', 'moderate', 'stretch'].includes(row.difficulty) || !row.text.trim()) continue;
+            loaded.push({ id: row.id, text: row.text, lang: row.languages.code, theme: row.themes.key, difficulty: row.difficulty as Difficulty });
+          }
+          if (data.length < 500) break;
+        }
+        prompts = loaded;
+      }
+      setupDeck();
+    } catch { if (current === request) loadFailed = true; }
+    finally { if (current === request) { loading = false; updateThemeOptions(); setupDeck(); renderReview(); availability(); } }
+  }
+
+  language.addEventListener('change', () => {
+    phase = 'idle'; round = []; controls();
+    try { if (language.value) localStorage.setItem('parlons:practice-lang', language.value); else localStorage.removeItem('parlons:practice-lang'); } catch {}
+    void load();
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-duration]').forEach(button => button.addEventListener('click', () => {
+    if (active()) return;
+    const value = Number(button.dataset.duration);
+    if (!RAPID_DURATIONS.some(duration => duration === value)) return;
+    seconds = value;
+    root.querySelectorAll('[data-duration]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  }));
+  startButton.addEventListener('click', () => begin());
+  $('rapid-retry').addEventListener('click', () => void load());
+  $('rapid-repeat').addEventListener('click', () => {
+    const ids = new Set(selectedPrompts().map(prompt => prompt.id));
+    recent = readRecent().filter(id => !ids.has(id));
+    try { localStorage.setItem(recentKey(), JSON.stringify(recent)); } catch {}
+    begin(true);
+  });
+  pauseButton.addEventListener('click', pause);
+  skipButton.addEventListener('click', () => {
+    if (phase !== 'speaking') return;
+    collect(); skipped++;
+    if (round.length) round[round.length - 1].skipped = true;
+    const wasPaused = timer.paused;
+    reveal();
+    if (wasPaused && active()) { timer.pause(); controls(); }
+  });
+  $('rapid-end').addEventListener('click', finish);
+  sampleButton?.addEventListener('click', () => {
+    samples = true; round = []; $('rapid-samples-note').hidden = false;
+    phase = 'idle'; controls(); void load();
+  });
+  soundButton.addEventListener('click', async () => {
+    if (sound.enabled) sound.disable();
+    else {
+      soundButton.disabled = true;
+      const enabled = await sound.enable(); soundButton.disabled = false;
+      $('rapid-sound-error').hidden = enabled;
+      if (enabled) sound.play('rapidReveal');
+    }
+    soundButton.setAttribute('aria-pressed', String(sound.enabled));
+    $('rapid-sound-label').innerHTML = t(sound.enabled ? 'soundOn' : 'soundOff');
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && active() && !timer.paused) pause(); });
+  window.addEventListener('pagehide', () => { clearInterval(interval); controller?.abort(); sound.disable(); });
+  document.addEventListener('keydown', event => {
+    if (event.code === 'Space' && active() && !event.repeat && (event.target === document.body || event.target === document.documentElement)) { event.preventDefault(); pause(); }
+  });
+  // Interface language changes only the placeholder, never the chosen practice language.
+  function syncPlaceholder() {
+    const lang = document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en';
+    root.querySelectorAll<HTMLOptionElement>('option[data-en]').forEach(option => { option.textContent = option.dataset[lang]!; });
+    renderReview();
+  }
+  new MutationObserver(syncPlaceholder).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ui-lang'] });
+  function changeTheme() { setupDeck(); availability(); }
+  theme.addEventListener('change', changeTheme);
+  $('rapid-switch-all').addEventListener('click', () => { theme.value = 'all'; changeTheme(); });
+  root.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-feedback-action]');
+    if (!button || active()) return;
+    const id = Number(button.dataset.promptId);
+    const action = button.dataset.feedbackAction as FeedbackAction;
+    if (!prompts.some(prompt => prompt.id === id) || !['like', 'hide', 'later'].includes(action)) return;
+    const listId = button.closest('ol, ul')!.id;
+    feedback[id] = changeFeedback(feedback[id] ?? emptyFeedback(), action);
+    saveChoices(true); setupDeck(); renderReview(); availability();
+    const replacement = document.querySelector<HTMLButtonElement>(`#${listId} button[data-prompt-id="${id}"][data-feedback-action="${action}"]`);
+    if (replacement) replacement.focus(); else $('rapid-preferences').querySelector('summary')!.focus();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== feedbackKey() || active()) return;
+    feedbackMemory.delete(feedbackKey()); setupDeck(); renderReview(); availability();
+  });
+  let savedLanguage: string | null = null;
+  try { savedLanguage = localStorage.getItem('parlons:practice-lang'); } catch {}
+  language.value = initialPracticeLanguage(savedLanguage, navigator.languages?.length ? navigator.languages : [navigator.language]);
+  syncPlaceholder(); controls(); void load();
+</script>
+<style>
+  .rapid-fire { padding:32px 0 48px; }
+  .sound-controls { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:20px; }
+  #rapid-sound { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:.75rem; }
+  #rapid-sound[aria-pressed='false'] :global(.sound-waves), #rapid-sound[aria-pressed='true'] :global(.sound-slash) { display:none; }
+  #rapid-sound:hover, #rapid-sound[aria-pressed='true'] { text-decoration:underline; text-underline-offset:.3em; }
+  #rapid-sound-error { font-size:.8rem; color:var(--error); margin:0; }
+  .settings { display:grid; grid-template-columns:1fr 1fr 1.5fr; gap:32px; margin:0; padding:0; border:0; min-width:0; }
+  .settings:disabled { opacity:.65; }
+  .field { min-width:0; }
+  .field label, .field .eyebrow { display:block; margin:0; }
+  select { display:block; width:100%; min-height:48px; padding:4px 24px 4px 0; border:0; border-bottom:1px solid var(--rule); border-radius:0; background:var(--paper); color:var(--ink); font:1rem var(--sans); }
+  .durations { display:flex; gap:32px; border-bottom:1px solid var(--rule); }
+  .durations button { min-height:48px; border-bottom:1px solid transparent; }
+  .durations button[aria-pressed='true'] { border-bottom-color:var(--ink); font-weight:700; }
+  .durations button:hover { text-decoration:underline; text-underline-offset:.3em; }
+  .stage { max-width:var(--reading-width); min-height:420px; margin:0 auto; padding:64px 0 32px; text-align:center; }
+  h1 { font:400 clamp(1.8rem,4vw,2.8rem)/1.15 var(--serif); letter-spacing:-.03em; margin:0 0 24px; }
+  [data-phase='opening'] h1, [data-phase='speaking'] h1 { font:.72rem var(--sans); text-transform:uppercase; letter-spacing:.09em; color:var(--muted); }
+  .lead { font:1.25rem/1.5 var(--serif); max-width:460px; margin:0 auto 20px; }
+  #rapid-status { font-size:.9rem; color:var(--muted); }
+  .prompt-text { font:clamp(1.8rem,4vw,2.8rem)/1.2 var(--serif); margin:24px 0; overflow-wrap:break-word; }
+  #rapid-clock { font:4.5rem/1.2 var(--serif); margin:24px 0 16px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  [data-urgency='warning'] #rapid-clock { color:var(--ink); }
+  [data-urgency='urgent'] #rapid-clock { color:var(--accent); }
+  .timer-progress { height:1px; background:var(--rule); max-width:400px; margin:0 auto 16px; }
+  #rapid-progress { display:block; height:1px; background:var(--ink); width:100%; }
+  [data-urgency='urgent'] #rapid-progress { background:var(--accent); }
+  #rapid-final { color:var(--ink); }
+  .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 32px; margin-top:16px; }
+  /* Match the existing speaking-prompt action buttons. */
+  .text-action { padding:0 8px; text-decoration:none; }
+  .text-action.primary { min-height:48px; padding:8px 24px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); font-size:1.2rem; line-height:1.4; justify-content:center; }
+  .text-action.primary:hover:not(:disabled):not([aria-disabled='true']) { background:var(--paper); color:var(--ink); text-decoration:none; }
+  .text-action.primary:is(:disabled, [aria-disabled='true']) { background:transparent; border-color:var(--rule); color:var(--muted); }
+  .text-action:not(.primary) { font-family:var(--sans); font-size:.9rem; }
+  .text-action:hover:not(:disabled):not([aria-disabled='true']) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.3em; }
+  .text-action:focus-visible { outline-width:1px; outline-offset:4px; }
+  .text-action:disabled, .text-action[aria-disabled='true'] { text-decoration:none; }
+  .summary { display:flex; justify-content:center; gap:32px; flex-wrap:wrap; margin:32px 0; }
+  .summary dt { font-size:.8rem; color:var(--muted); }
+  .summary dd { font:2rem var(--serif); margin:8px 0 0; }
+  .note, .storage-note, .sample-note { font-size:.8rem; color:var(--muted); }
+  .storage-note { text-align:center; margin:16px 0 0; }
+  .sample-note { border-bottom:1px solid var(--rule); padding:16px 0; }
+  h2 { font:400 1.5rem var(--serif); margin:32px 0 16px; text-align:left; }
+  .question-list { list-style:none; padding:0; margin:16px 0; text-align:left; }
+  .question-list :global(li) { padding:20px 0; border-top:1px solid var(--rule); }
+  .question-list :global(.review-prompt) { font:1.25rem/1.4 var(--serif); margin:0 0 8px; }
+  .question-list :global(li[data-hidden='true'] .review-prompt) { text-decoration:line-through; }
+  .question-list :global(.feedback-actions) { display:flex; flex-wrap:wrap; gap:4px 24px; }
+  .question-list :global(button) { min-height:44px; font-size:.85rem; text-underline-offset:.3em; }
+  .question-list :global(button[aria-pressed='true']) { text-decoration:underline; font-weight:700; }
+  .question-list :global(button:hover) { text-decoration:underline; }
+  .question-list :global(.meta) { display:block; }
+  #rapid-preferences { max-width:var(--reading-width); margin:16px auto; }
+  #rapid-preferences summary { min-height:44px; padding:10px 0; cursor:pointer; text-decoration:underline; text-underline-offset:.3em; }
+  .samples-action { display:block; margin:16px auto 0; }
+  @media(max-width:640px) { .settings { grid-template-columns:1fr; gap:24px; } .stage { padding-top:40px; } .durations { gap:24px; } .summary { gap:24px; } }
+</style>
