@@ -1,5 +1,6 @@
 // Interface strings. This is the interface language only; it is independent of
 // the language being practised. Add keys to both languages.
+import { expansionThemeNames } from './expansion-themes';
 
 const en = {
   privacy: "Privacy",
@@ -128,6 +129,7 @@ const en = {
   interfaceLanguage: 'Interface language',
 
   stageHeading: 'Your prompt',
+  promptNew: 'New',
   settingsHeading: 'Settings',
   practiceLanguage: 'Practice language',
   theme: 'Theme',
@@ -295,6 +297,7 @@ const fr: Record<keyof typeof en, string> = {
   interfaceLanguage: 'Langue de l’interface',
 
   stageHeading: 'Ton sujet',
+  promptNew: 'Nouveau',
   settingsHeading: 'Réglages',
   practiceLanguage: 'Langue de pratique',
   theme: 'Thème',
@@ -341,12 +344,15 @@ export type UiKey = keyof typeof en;
 // Theme names are presentation only. The database keys (themes.key) are
 // language-independent; unknown keys fall back to the database name.
 const themeNames = {
-  en: { 'films-series': 'Films and series', technology: 'Technology', work: 'Work', travel: 'Travel', 'everyday-life': 'Everyday life', relationships: 'Relationships', culture: 'Culture', society: 'Society', memories: 'Memories', learning: 'Learning', imagination: 'Imagination' } as Record<string, string>,
-  fr: { 'films-series': 'Films et séries', technology: 'Technologie', work: 'Travail', travel: 'Voyage', 'everyday-life': 'Vie quotidienne', relationships: 'Relations', culture: 'Culture', society: 'Société', memories: 'Souvenirs', learning: 'Apprentissage', imagination: 'Imagination' } as Record<string, string>,
+  en: { 'video-games': 'Games', 'films-series': 'Films and series', technology: 'Technology', work: 'Work', travel: 'Travel', 'everyday-life': 'Everyday life', relationships: 'Relationships', culture: 'Culture', society: 'Society', memories: 'Memories', learning: 'Learning', imagination: 'Imagination' } as Record<string, string>,
+  fr: { 'video-games': 'Jeux vidéo', 'films-series': 'Films et séries', technology: 'Technologie', work: 'Travail', travel: 'Voyage', 'everyday-life': 'Vie quotidienne', relationships: 'Relations', culture: 'Culture', society: 'Société', memories: 'Souvenirs', learning: 'Apprentissage', imagination: 'Imagination' } as Record<string, string>,
 };
 
 export function themeName(key: string, fallback: string) {
-  return { en: themeNames.en[key] ?? fallback, fr: themeNames.fr[key] ?? fallback };
+  return {
+    en: themeNames.en[key] ?? expansionThemeNames.en[key as keyof typeof expansionThemeNames.en] ?? fallback,
+    fr: themeNames.fr[key] ?? expansionThemeNames.fr[key as keyof typeof expansionThemeNames.fr] ?? fallback,
+  };
 }
 
 // Markup for text shown in both interface languages (same shape as T.astro),

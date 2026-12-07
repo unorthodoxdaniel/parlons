@@ -5,6 +5,7 @@ import {
   buildSession,
   eligiblePrompts,
   initialPracticeLanguage,
+  isNewPrompt,
   formatDuration,
   matches,
   pickPrompt,
@@ -19,6 +20,18 @@ const prompts = [
   p(3, 'en', 'technology'),
   p(4, 'en', 'technology', 't3'), // same wording as 3, different id
 ];
+
+test('new prompts use a fixed 30-day addition window', () => {
+  const now = Date.parse('2026-12-07T12:00:00Z');
+  assert.equal(isNewPrompt('2026-12-07T12:00:00Z', now), true);
+  assert.equal(isNewPrompt('2026-11-07T12:00:00.001Z', now), true);
+  assert.equal(isNewPrompt('2026-11-07T12:00:00Z', now), false);
+  assert.equal(isNewPrompt('2026-11-07T11:59:59.999Z', now), false);
+  assert.equal(isNewPrompt('2026-12-07T12:00:00.001Z', now), false);
+  for (const value of [undefined, null, '', 'invalid']) {
+    assert.equal(isNewPrompt(value, now), false);
+  }
+});
 
 test('random theme matches any theme in the practice language only', () => {
   assert.deepEqual(eligiblePrompts(prompts, 'fr', RANDOM_THEME).map((x) => x.id), [1, 2]);

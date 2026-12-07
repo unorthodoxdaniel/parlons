@@ -1,0 +1,45 @@
+// Theme labels for the December conversation expansion. Interface language only.
+export const expansionThemeNames = {
+  "en": {
+    "ambition": "Ambition",
+    "animals": "Animals",
+    "attention-information": "Attention and information",
+    "city-life": "City life",
+    "expertise": "Knowledge and expertise",
+    "fairness": "Fairness",
+    "family": "Family",
+    "films-series": "Films and series",
+    "luck-merit": "Luck and merit",
+    "migration-belonging": "Migration and belonging",
+    "money-status": "Money and status",
+    "possessions": "Possessions",
+    "privacy": "Privacy",
+    "rituals-celebrations": "Rituals and celebrations",
+    "sleep-rest": "Sleep and rest",
+    "sport-competition": "Sport and competition",
+    "time-availability": "Time and availability",
+    "unwritten-rules": "Unwritten rules",
+    "work": "Work"
+  },
+  "fr": {
+    "ambition": "Ambition",
+    "animals": "Animaux",
+    "attention-information": "Attention et information",
+    "city-life": "Vie urbaine",
+    "expertise": "Savoir et expertise",
+    "fairness": "Justice et équité",
+    "family": "Famille",
+    "films-series": "Films et séries",
+    "luck-merit": "Chance et mérite",
+    "migration-belonging": "Migration et appartenance",
+    "money-status": "Argent et statut",
+    "possessions": "Objets et propriété",
+    "privacy": "Vie privée",
+    "rituals-celebrations": "Rituels et célébrations",
+    "sleep-rest": "Sommeil et repos",
+    "sport-competition": "Sport et compétition",
+    "time-availability": "Temps et disponibilité",
+    "unwritten-rules": "Règles implicites",
+    "work": "Travail"
+  }
+};

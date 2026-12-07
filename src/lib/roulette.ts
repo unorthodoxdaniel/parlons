@@ -8,6 +8,16 @@ export interface Prompt {
   lang: string;
   /** Language-independent theme key, from themes.key. */
   theme: string;
+  /** When this question was added to the bank; absent on legacy fixtures. */
+  createdAt?: string | null;
+}
+
+/** Recently added to the bank, independent of whether someone has seen it. */
+export function isNewPrompt(createdAt: string | null | undefined, now = Date.now()): boolean {
+  if (!createdAt) return false;
+  const added = Date.parse(createdAt);
+  const age = now - added;
+  return Number.isFinite(age) && age >= 0 && age < 30 * 24 * 60 * 60 * 1000;
 }
 
 export interface Theme {

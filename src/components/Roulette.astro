@@ -73,7 +73,7 @@ import {
     <h1 id="stage-heading" class="eyebrow phase-heading" tabindex="-1"><T k="stageHeading" /></h1>
 
     <div id="stage-body" class="stage-body" role="status" aria-live="polite" aria-atomic="true">
-      <p id="prompt-meta" class="meta" hidden></p>
+      <p id="prompt-meta" class="meta" hidden><span id="prompt-theme"></span><span id="prompt-new" class="prompt-new" hidden><span aria-hidden="true"> · </span><T k="promptNew" /></span></p>
       <span class="prompt-mark" aria-hidden="true">*</span>
       <p id="prompt-text" class="prompt-text" hidden></p>
       <p id="stage-note" class="stage-note"><T k="loading" /></p>
@@ -120,6 +120,7 @@ import {
     RANDOM_THEME,
     eligiblePrompts,
     initialPracticeLanguage,
+    isNewPrompt,
     matches,
     pickPrompt,
     sessionAction,
@@ -370,12 +371,12 @@ import {
   const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
   async function readPrompts() {
-    const rows: { id: number; text: string; languages: { code: string } | null; themes: { key: string } | null }[] = [];
+    const rows: { id: number; text: string; created_at: string | null; languages: { code: string } | null; themes: { key: string } | null }[] = [];
     // Supabase limits each response; page through stable ids so every prompt
     // remains eligible rather than silently sampling the first page only.
     for (let offset = 0; ; offset += 500) {
       const result = await supabase.from('prompts')
-        .select('id, text, languages(code), themes(key)').order('id')
+        .select('id, text, created_at, languages(code), themes(key)').order('id')
         .range(offset, offset + 499).abortSignal(AbortSignal.timeout(15000));
       if (result.error) return { data: [], error: result.error };
       rows.push(...result.data);
@@ -397,7 +398,7 @@ import {
     } else {
       state.prompts = prompts.data.flatMap((row) =>
         row.languages && row.themes
-          ? [{ id: row.id, text: row.text, lang: row.languages.code, theme: row.themes.key }]
+          ? [{ id: row.id, text: row.text, createdAt: row.created_at, lang: row.languages.code, theme: row.themes.key }]
           : [],
       );
       state.themes = themes.data;
@@ -643,6 +644,7 @@ import {
   }
 
   function render() {
+    $('prompt-new').hidden = state.spinning || !state.prompt || !isNewPrompt(state.prompt.createdAt);
     $('shortcut-hints').hidden = phase !== 'home';
     const active = phase !== 'home';
     $('replay-retry').hidden=!replayFailed || restoringHistory;
@@ -678,7 +680,7 @@ import {
     if (prompt) {
       showPrompt(prompt);
       const theme = state.themes.find((x) => x.key === prompt.theme);
-      metaEl.innerHTML = theme ? bilingual(themeName(theme.key, theme.name)) : '';
+      $('prompt-theme').innerHTML = theme ? bilingual(themeName(theme.key, theme.name)) : '';
     }
     if (prompt || state.spinning) {
       setNote(null);
@@ -739,6 +741,7 @@ import {
   .phase-heading:focus-visible { outline-offset: 6px; }
   .stage-body { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; }
   .meta { margin: 0 0 8px; }
+  .prompt-new { color: var(--ink); font-weight: 700; white-space: nowrap; }
   .prompt-mark { display: none; color: var(--accent); font: 3rem/1 var(--serif); margin: 4px 0 16px; }
   .has-prompt .prompt-mark { display: block; }
   .prompt-text { margin: 0 auto; max-width: 980px; font: 400 clamp(2.6rem, 6.3vw, 5.5rem)/1.04 var(--serif); letter-spacing: -.045em; text-wrap: balance; overflow-wrap: break-word; }
