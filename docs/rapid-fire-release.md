@@ -67,3 +67,24 @@ Published 7 December 2026 at https://parlons.nielparle.com/rapid-fire/.
 Canonical bank: `src/data/rapid-fire-fr.json`; readable review and CSV are in
 `docs/rapid-fire-bank.*`. Preserve applied migrations. Any subsequent content
 publication must use a new migration, not rewrite the released seed.
+
+## Navigation and reading-space follow-up — 7 December 2026
+
+- Added a localized (new) marker to the Rapid Fire tab; removed the descriptions
+  below the two tabs in every interface language.
+- Combined the speaking prompt’s like action, public like count and hide action
+  into one feedback row, with wrapping on narrow screens.
+- Kept a stable roulette size during the shuffle, then fit the selected question
+  independently. Short questions are no longer sized for an unrelated long bank
+  entry. The fitted font respects the CSS display-size floor; long prompts can
+  scroll rather than becoming body-sized text.
+- Updated the viewport budget to measure the combined feedback row instead of
+  reserving separate likes and hiding sections. Removed empty account-tool space.
+- Build and all 46 tests passed. Production-build browser verification covered
+  desktop and 375px layouts without horizontal overflow. Live verification
+  confirmed the new badge, absent descriptions, a 44px feedback row and larger
+  prompt text, with remembered settings still intact.
+- Cloudflare version: `b0eb9022-fd44-420e-88a6-8f543a7f5d89`.
+- Added a static-asset ignore file for local Finder metadata.
+- The previously approved deployment record and seed-protection commit
+  `1fbd0fe` was pushed before this follow-up. No merge to main.

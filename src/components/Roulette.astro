@@ -80,7 +80,10 @@ import {
       <p id="stage-note" class="stage-note"><T k="loading" /></p>
     </div>
 
-    <PromptLikes />
+    <div id="prompt-feedback" class="prompt-feedback" hidden>
+      <PromptLikes />
+      <button id="hide-prompt" type="button" hidden><T k="hidePrompt" /></button>
+    </div>
 
     <div class="actions">
       <button type="button" id="retry" class="text-action primary" hidden><T k="retry" /></button>
@@ -99,7 +102,6 @@ import {
       </div>
     </div>
     <div class="account-tools">
-      <button id="hide-prompt" type="button" hidden><T k="hidePrompt" /></button>
       <p id="private-status" role="status"></p>
       <button id="replay-retry" type="button" hidden><T k="retry" /></button>
       <button id="save-retry" type="button" hidden><T k="saveRetry" /></button>
@@ -528,8 +530,8 @@ import {
   }
 
   function reservePromptSpace(pool: Prompt[]) {
-    // One type size and stage height for the whole reel, including its result.
-    // Fit the longest eligible prompt so neither text nor controls jump at landing.
+    // Reserve stable sizing during the reel. Once a question lands, measure
+    // only that question so an unrelated long prompt cannot shrink its text.
     stageBody.style.minHeight = '';
     textEl.style.fontSize = '';
     const panel = document.querySelector<HTMLElement>('.panel')!;
@@ -538,19 +540,26 @@ import {
     const hints = $('shortcut-hints');
     const hintsHeight = getComputedStyle(hints).display === 'none' ? 0
       : hints.getBoundingClientRect().height + parseFloat(getComputedStyle(hints).marginTop);
-    const likesMeasure=$('prompt-likes').cloneNode(true) as HTMLElement;
-    likesMeasure.hidden=false;likesMeasure.setAttribute('aria-hidden','true');
-    likesMeasure.querySelector<HTMLElement>('#like-count')!.hidden=false;
-    likesMeasure.querySelector<HTMLElement>('#like-total')!.textContent='100';
-    likesMeasure.removeAttribute('id');likesMeasure.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-    Object.assign(likesMeasure.style,{position:'fixed',left:'-10000px',visibility:'hidden',width:`${stageBody.getBoundingClientRect().width}px`});
-    stageBody.parentElement!.append(likesMeasure);
-    const likesHeight=likesMeasure.getBoundingClientRect().height+parseFloat(getComputedStyle(likesMeasure).marginTop);
-    likesMeasure.remove();
+    // Reserve one feedback row, including a loaded count and the hide action.
+    // On narrow screens its controls wrap naturally and their actual height is
+    // measured; do not budget separate likes and hiding sections.
+    const feedbackMeasure = $('prompt-feedback').cloneNode(true) as HTMLElement;
+    feedbackMeasure.hidden = false;
+    feedbackMeasure.querySelector<HTMLElement>('#prompt-likes')!.hidden = false;
+    feedbackMeasure.querySelector<HTMLElement>('#hide-prompt')!.hidden = false;
+    feedbackMeasure.querySelector<HTMLElement>('#like-count')!.hidden = false;
+    feedbackMeasure.querySelector<HTMLElement>('#like-total')!.textContent = '100';
+    feedbackMeasure.removeAttribute('id');
+    feedbackMeasure.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+    feedbackMeasure.setAttribute('aria-hidden', 'true');
+    Object.assign(feedbackMeasure.style, {position:'fixed', left:'-10000px', visibility:'hidden', width:`${stageBody.getBoundingClientRect().width}px`});
+    stageBody.parentElement!.append(feedbackMeasure);
+    const feedbackHeight = feedbackMeasure.getBoundingClientRect().height + parseFloat(getComputedStyle(feedbackMeasure).marginTop);
+    feedbackMeasure.remove();
     const footer = document.querySelector<HTMLElement>('footer')!;
     const below = actions.getBoundingClientRect().height + parseFloat(getComputedStyle(actions).marginTop)
       + account.getBoundingClientRect().height + parseFloat(getComputedStyle(account).marginTop)
-      + likesHeight + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
+      + feedbackHeight + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
     const available = Math.max(0, window.innerHeight - (stageBody.getBoundingClientRect().top + window.scrollY) - below - 2);
     const measure = stageBody.cloneNode(true) as HTMLElement;
     measure.removeAttribute('id');measure.removeAttribute('role');measure.removeAttribute('aria-live');
@@ -568,8 +577,9 @@ import {
     measure.querySelector<HTMLElement>('.stage-note')!.hidden = true;
     stageBody.parentElement!.append(measure);
     const preferred = parseFloat(getComputedStyle(textEl).fontSize);
-    // A rem-based floor preserves enlarged browser text instead of clipping it.
-    const minimum = 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Preserve the CSS display-size floor. Long questions may scroll rather
+    // than reducing the prompt to body-sized text; browser text zoom still wins.
+    const minimum = Math.min(preferred, 2.6 * parseFloat(getComputedStyle(document.documentElement).fontSize));
     let size = Math.max(minimum, preferred);
     function heightAt(fontSize: number) {
       text.style.fontSize = `${fontSize}px`;
@@ -634,6 +644,7 @@ import {
     stageBody.removeAttribute('aria-busy');
     render();
     if (state.prompt) {
+      reservePromptSpace([state.prompt]);
       if (!reducedMotion.matches) textEl.animate([
         { opacity: .65, transform: 'translateY(8px)' },
         { opacity: 1, transform: 'translateY(0)' },
@@ -655,7 +666,7 @@ import {
   window.addEventListener('resize', () => {
     if (phase === 'home' && !state.spinning) {
       stageBody.style.minHeight = '';
-      if (state.prompt) reservePromptSpace(eligible());
+      if (state.prompt) reservePromptSpace([state.prompt]);
     }
   });
 
@@ -690,6 +701,7 @@ import {
 
   function render() {
     const likePromptId = state.spinning ? null : state.prompt?.id ?? null;
+    $('prompt-feedback').hidden = likePromptId === null;
     document.getElementById('prompt-likes')!.dataset.promptId = likePromptId === null ? '' : String(likePromptId);
     document.dispatchEvent(new CustomEvent('parlons:prompt', {detail:{id:likePromptId}}));
     $('prompt-new').hidden = state.spinning || !state.prompt || !isNewPrompt(state.prompt.createdAt);
@@ -767,7 +779,10 @@ import {
   #sound-toggle[aria-pressed='true'] :global(.sound-slash) { display: none; }
   .stage .shortcut-hints { margin: 18px 0 0; font-size: .65rem; }
   @media (hover: none) and (pointer: coarse) { .shortcut-hints { display: none; } }
-  .account-tools {min-height:48px;margin:12px auto 0;max-width:640px;font-size:.85rem;color:var(--muted);}
+  .account-tools {min-height:0;margin:0 auto;max-width:640px;font-size:.85rem;color:var(--muted);}
+  .prompt-feedback { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 24px; margin:12px auto 0; max-width:980px; }
+  #hide-prompt { min-height:44px; display:inline-flex; align-items:center; color:var(--muted); font-size:.85rem; text-decoration:underline; text-underline-offset:.3em; }
+  .account-tools:has(> :not([hidden]):not(:empty)) { margin-top:12px; }
   .account-tools p:empty {display:none;}
   .account-tools button,.account-tools a {min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:.3em;}
   [hidden] { display: none !important; }
@@ -825,7 +840,7 @@ import {
     .panel[data-phase='home'] .stage { padding-top: 16px; }
     .panel[data-phase='home'] .prompt-mark { font-size: 2rem; margin-bottom: 12px; }
     .panel[data-phase='home'] .stage > .actions { margin-top: 16px; }
-    .panel[data-phase='home'] .account-tools { margin-top: 8px; }
+    .panel[data-phase='home'] .account-tools:has(> :not([hidden]):not(:empty)) { margin-top:8px; }
   }
   @media (max-width: 640px) {
     .panel { padding: 16px 0 20px; }

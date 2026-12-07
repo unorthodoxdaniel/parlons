@@ -22,6 +22,7 @@ const en = {
   rapidRevisitDate: "Revisit from",
   rapidBankPreview: "Development preview: the working French bank (500 questions); English has sample questions only.",
 
+  navNew: "new",
   modeSpeaking: "Speaking prompts",
   modeRapid: "Rapid Fire",
   modeSpeakingDescription: "Take a topic and develop your answer.",
@@ -258,6 +259,7 @@ const fr: Record<keyof typeof en, string> = {
   rapidRevisitDate: "À revoir à partir du",
   rapidBankPreview: "Aperçu de développement : 500 questions françaises en cours de révision ; exemples seulement en anglais.",
 
+  navNew: "nouveau",
   modeSpeaking: "Sujets de conversation",
   modeRapid: "Questions rapides",
   modeSpeakingDescription: "Un sujet pour développer ta réponse.",
@@ -493,6 +495,7 @@ const es: Record<keyof typeof en, string> = {
   rapidReviewSkipped: "Omitida",
   rapidRevisitDate: "Revisar a partir del",
   rapidBankPreview: "Vista de desarrollo: 500 preguntas en francés; solo ejemplos en inglés.",
+  navNew: "nuevo",
   modeSpeaking: "Temas de conversación",
   modeRapid: "Preguntas rápidas",
   modeSpeakingDescription: "Elige un tema y desarrolla tu respuesta.",
