@@ -50,8 +50,8 @@ previous prompt when another eligible prompt exists. Preparation defaults to
 10 minutes, with 5, 2 and spontaneous options; speaking offers 1, 2:30, 5 and
 10 minutes, defaulting to 1 minute. Preparation ends at a ready screen; speaking starts explicitly.
 Timers support pause/resume, skip preparation and finish early. Another prompt
-returns home, clears the prompt and keeps settings for this page visit only.
-Reloading resets the session. No recording or session data is stored.
+returns home, clears the prompt and keeps your current settings.
+Reloading resets the running session but remembers the last explicitly chosen practice language, theme, preparation time (including spontaneous) and speaking time in this browser’s local storage. Preferences survive closing the browser and are not synced between devices. Replaying history does not silently replace these saved defaults. No recording or session data is stored.
 
 Run `npm test` for filtering and deadline timer tests and `npm run build` for
 the production build. Browser verification covered both interface languages,

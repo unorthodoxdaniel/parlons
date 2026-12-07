@@ -13,10 +13,20 @@ import T from '../components/T.astro';
     <a id="account-login" href="/auth/" hidden><T k="signIn" /></a>
     <button id="account-retry" type="button" hidden><T k="retry" /></button>
     <div id="account-data" hidden>
-      <section aria-labelledby="history-heading">
+      <div class="practice-tabs" role="tablist" aria-labelledby="practice-tabs-label">
+        <span id="practice-tabs-label" class="sr-only"><T k="practiceTabs" /></span>
+        <button id="history-tab" type="button" role="tab" aria-selected="true" aria-controls="history-panel"><T k="historyTab" /></button>
+        <button id="likes-tab" type="button" role="tab" aria-selected="false" aria-controls="likes-panel" tabindex="-1"><T k="likesTab" /></button>
+      </div>
+      <section id="history-panel" class="practice-panel" role="tabpanel" aria-labelledby="history-tab" tabindex="0">
         <h2 id="history-heading"><T k="historyHeading" /></h2>
         <ul id="session-list"></ul>
         <button id="history-more" type="button" hidden><T k="historyMore" /></button>
+      </section>
+      <section id="likes-panel" class="practice-panel" role="tabpanel" aria-labelledby="likes-tab" tabindex="0" hidden>
+        <h2><T k="likesHeading" /></h2>
+        <ul id="likes-list"></ul>
+        <button id="likes-more" type="button" hidden><T k="likesMore" /></button>
       </section>
       <section aria-labelledby="hidden-heading">
         <h2 id="hidden-heading"><T k="hiddenHeading" /></h2>
@@ -41,24 +51,53 @@ import T from '../components/T.astro';
   import {authClient} from '../lib/auth-client';
   import {t} from '../i18n/ui';
   import {clockText} from '../lib/timer';
+  import {initialPracticeLanguage} from '../lib/roulette';
   const $ = (id: string) => document.getElementById(id)!;
   let deleting = false;
   let deleted = false;
   let userId: string | null = null;
   let epoch = 0;
   let offset = 0;
+  let likesOffset = 0;
   const pageSize = 25;
+  const tabs = ['history', 'likes'] as const;
+  function selectTab(selected: typeof tabs[number], focus = false) {
+    for (const name of tabs) {
+      const active = name === selected;
+      const tab = $(`${name}-tab`);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      $(`${name}-panel`).hidden = !active;
+    }
+    if (focus) $(`${selected}-tab`).focus();
+  }
+  for (const [index, name] of tabs.entries()) {
+    $(`${name}-tab`).addEventListener('click', () => selectTab(name));
+    $(`${name}-tab`).addEventListener('keydown', (event) => {
+      let next: number;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      selectTab(tabs[next], true);
+    });
+  }
   function promptNode(row: any) {
     const p = document.createElement('p');
     p.textContent = row.prompts?.text ?? '—';
     p.lang = row.prompts?.languages?.code ?? '';
     return p;
   }
-  function action(key: 'deleteSession' | 'restorePrompt', remove: () => Promise<void>) {
+  function action(key: 'deleteSession' | 'restorePrompt' | 'removeLike', remove: () => Promise<void>) {
     const button = document.createElement('button'); button.type = 'button'; button.innerHTML = t(key);
     button.addEventListener('click', async () => {
       button.disabled = true;
-      try { await remove(); await load(); }
+      try {
+        await remove(); await load();
+        if (key === 'removeLike' && !$('account-data').hidden) $('likes-tab').focus();
+      }
       catch { $('account-status').innerHTML = t('privateError'); }
       finally { button.disabled = false; }
     }); return button;
@@ -93,17 +132,50 @@ import T from '../components/T.astro';
       $('history-more').hidden=data.length < pageSize;
     } finally { /* Requests from earlier account/language epochs are discarded above. */ }
   }
+  async function likes(reset = false) {
+    if (!userId) return;
+    const version = epoch, owner = userId;
+    if (reset) { likesOffset = 0; $('likes-list').replaceChildren(); }
+    const {data, error} = await authClient.from('prompt_likes')
+      .select('idea_id, created_at, prompt_ideas(prompt_idea_members(prompt_id, prompts(text, languages(code, name))))')
+      .eq('user_id', owner).order('created_at', {ascending: false}).order('idea_id')
+      .range(likesOffset, likesOffset + pageSize - 1);
+    if (error) throw error;
+    if (version !== epoch) return;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('parlons:practice-lang'); } catch {}
+    const language = initialPracticeLanguage(saved, navigator.languages?.length ? navigator.languages : [navigator.language]);
+    if (!data.length && !likesOffset) $('likes-list').innerHTML = `<li>${t('likesEmpty')}</li>`;
+    for (const row of data) {
+      const members = (row.prompt_ideas?.prompt_idea_members ?? [])
+        .filter(member => member.prompts).sort((a, b) => a.prompt_id - b.prompt_id);
+      const member = members.find(member => member.prompts?.languages?.code === language)
+        ?? members.find(member => member.prompts?.languages?.code === 'en') ?? members[0];
+      const li = document.createElement('li');
+      li.append(promptNode({prompts: member?.prompts}));
+      const languageName = document.createElement('p');
+      languageName.className = 'meta';
+      languageName.textContent = member?.prompts?.languages?.name ?? '';
+      li.append(languageName, action('removeLike', async () => {
+        const {error} = await authClient.from('prompt_likes').delete().eq('user_id', owner).eq('idea_id', row.idea_id);
+        if (error) throw error;
+      }));
+      $('likes-list').append(li);
+    }
+    likesOffset += data.length;
+    $('likes-more').hidden = data.length < pageSize;
+  }
   async function load() {
     if (deleting || deleted) return;
     $('account-delete').hidden=true;
     const version=++epoch;
     $('account-status').innerHTML=t('privateLoading'); $('account-retry').hidden=true;
-    $('account-data').hidden=true; $('account-identity').hidden=true; $('hidden-list').replaceChildren();
+    $('account-data').hidden=true; $('account-identity').hidden=true; $('hidden-list').replaceChildren(); $('likes-list').replaceChildren();
     try {
       const {data,error}=await authClient.auth.getUser();
       if (version!==epoch) return;
       if(error || !data.user) {
-        userId=null; $('account-identity').hidden=true; $('account-status').innerHTML=t('hideInvite');
+        userId=null; $('account-identity').hidden=true; $('account-status').innerHTML=t('accountInvite');
         $('account-login').hidden=false; return;
       }
       userId=data.user.id; $('account-delete').hidden=false; $('account-login').hidden=true;
@@ -123,7 +195,7 @@ import T from '../components/T.astro';
           const {error}=await authClient.from('hidden_prompts').delete().eq('user_id',owner).eq('prompt_id',row.prompt_id);if(error)throw error;
         }));$('hidden-list').append(li);
       }
-      await sessions(true);
+      await Promise.all([sessions(true), likes(true)]);
       if(version!==epoch)return;
       $('account-status').textContent=''; $('account-data').hidden=false;
     } catch {if(version===epoch){$('account-status').innerHTML=t('privateError');$('account-retry').hidden=false;}}
@@ -153,7 +225,7 @@ import T from '../components/T.astro';
       $('account-data').hidden=true; $('account-identity').hidden=true;
       $('account-delete').hidden=true; $('account-login').hidden=true;
       $('account-retry').hidden=true; $('account-status').textContent='';
-      $('session-list').replaceChildren(); $('hidden-list').replaceChildren();
+      $('session-list').replaceChildren(); $('hidden-list').replaceChildren(); $('likes-list').replaceChildren();
       // Auth deletion has already succeeded; session cleanup must not turn it into an error.
       try { await authClient.auth.signOut({scope:'local'}); } catch {}
       $('delete-status').innerHTML=t('deleteAccountSuccess');
@@ -168,9 +240,15 @@ import T from '../components/T.astro';
     const button=$('history-more') as HTMLButtonElement;button.disabled=true;
     try{await sessions();}catch{$('account-status').innerHTML=t('privateError');}finally{button.disabled=false;}
   });
+  $('likes-more').addEventListener('click', async () => {
+    const button = $('likes-more') as HTMLButtonElement; button.disabled = true;
+    try { await likes(); }
+    catch { $('account-status').innerHTML = t('privateError'); }
+    finally { button.disabled = false; }
+  });
   authClient.auth.onAuthStateChange((event)=>{
     if(event==='SIGNED_OUT') {if(deleted)return; $('account-delete').hidden=true; $('delete-confirm').hidden=true; $('delete-open').hidden=false; $('delete-open').setAttribute('aria-expanded','false'); epoch++;userId=null;$('account-data').hidden=true;$('account-identity').hidden=true;
-      $('session-list').replaceChildren();$('hidden-list').replaceChildren();$('account-status').innerHTML=t('hideInvite');$('account-login').hidden=false;}
+      $('session-list').replaceChildren();$('hidden-list').replaceChildren(); $('likes-list').replaceChildren();$('account-status').innerHTML=t('accountInvite');$('account-login').hidden=false;}
     else if(event==='SIGNED_IN')setTimeout(()=>void load(),0);
   });
   new MutationObserver(()=>void load()).observe(document.documentElement,{attributes:true,attributeFilter:['data-ui-lang']});
@@ -181,6 +259,11 @@ import T from '../components/T.astro';
   h1 {font:400 3rem/1.1 var(--serif);margin:0 0 24px;}
   h2 {font:400 1.8rem/1.2 var(--serif);}
   section {border-top:1px solid var(--rule);margin-top:36px;padding-top:16px;}
+  .practice-tabs {display:flex;gap:32px;border-bottom:1px solid var(--ink);margin-top:36px;}
+  .practice-tabs button {margin:0;padding:12px 0;text-decoration:none;min-width:44px;border-bottom:2px solid transparent;}
+  .practice-tabs button[aria-selected="true"] {font-weight:700;border-bottom-color:var(--ink);}
+  .practice-tabs button:hover {text-decoration:underline;}
+  .practice-panel {border-top:0;margin-top:0;padding-top:8px;}
   ul {list-style:none;padding:0;}
   ul :global(li) {border-bottom:1px solid var(--rule);padding:16px 0;}
   ul :global(li p:first-child) {font:400 1.4rem/1.3 var(--serif);}

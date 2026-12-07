@@ -9,6 +9,16 @@
 - Add a quiet completion invitation explaining history and hidden prompts.
 - Implement private data through migrations and per-user RLS; verify cross-user isolation before release.
 
+## Published: likes and Spanish
+
+- Shared cross-language likes, FR / EN / ES interface and 20 Spanish starter questions published 7 December 2026. All 1,530 previous prompt rows preserved; live total 1,550. [Release notes](likes-spanish-release.md).
+- Remaining content work: expand Spanish beyond the starter set. Any new translations must join explicit shared idea membership so likes stay shared.
+- Source and database migration committed on `codex/release-likes-spanish`; original draft retained separately. GitHub backup completed after explicit user approval. No merge to main.
+
+## Published: remembered practice settings
+
+- Explicit practice language, theme, preparation time (including Spontaneous) and speaking duration persist in this browser between visits. Interface language remains separate; session replay does not overwrite saved defaults. English/French/Spanish privacy wording updated. [Behaviour and release checks](practice-settings.md).
+
 ## Later decisions
 
 - Refine the account/history page within the existing editorial visual system.

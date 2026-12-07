@@ -1,6 +1,6 @@
 # Likes and Spanish: isolated draft
 
-Status, 7 December 2026: built for review on **`codex/draft-likes-spanish`**. Neither feature nor its SQL has been deployed. French/English content publication is tracked separately in [the release record](prompt-bank-december-release.md).
+Historical draft, preserved on **`codex/draft-likes-spanish`**. A reviewed release was published on 7 December 2026 from `codex/release-likes-spanish`; see [release notes](likes-spanish-release.md). The preview instructions below describe the original draft, not the production checkout. French/English content publication is tracked separately in [the release record](prompt-bank-december-release.md).
 
 Current draft checkout: `/tmp/parlons-likes-spanish-draft`. The committed Git branch is the durable copy; the temporary checkout can be recreated from it.
 

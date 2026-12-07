@@ -16,17 +16,17 @@ import { RAPID_DURATIONS, RAPID_THEMES } from '../lib/rapid-fire';
     <div class="field">
       <label for="rapid-language" class="eyebrow"><T k="practiceLanguage" /></label>
       <select id="rapid-language" autocomplete="off">
-        <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage}>{ui.en.chooseLanguage}</option>
+        <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage} data-es={ui.es.chooseLanguage}>{ui.en.chooseLanguage}</option>
         {PRACTICE_LANGUAGES.map(language => <option value={language.value} lang={language.value}>{language.label}</option>)}
       </select>
     </div>
     <div class="field">
       <label for="rapid-theme" class="eyebrow"><T k="theme" /></label>
       <select id="rapid-theme" autocomplete="off">
-        <option value="all" data-en={ui.en.rapidAllThemes} data-fr={ui.fr.rapidAllThemes}>{ui.en.rapidAllThemes}</option>
+        <option value="all" data-en={ui.en.rapidAllThemes} data-fr={ui.fr.rapidAllThemes} data-es={ui.es.rapidAllThemes}>{ui.en.rapidAllThemes}</option>
         {RAPID_THEMES.map(key => {
           const names = themeName(key, key);
-          return <option value={key} data-en={names.en} data-fr={names.fr}>{names.en}</option>;
+          return <option value={key} data-en={names.en} data-fr={names.fr} data-es={names.es}>{names.en}</option>;
         })}
       </select>
     </div>
@@ -168,7 +168,7 @@ import { RAPID_DURATIONS, RAPID_THEMES } from '../lib/rapid-fire';
       if (state.revisitAt !== null) {
         const date = document.createElement('p'); date.className = 'meta'; date.innerHTML = t('rapidRevisitDate');
         const time = document.createElement('time'); time.dateTime = new Date(state.revisitAt).toISOString();
-        time.textContent = new Intl.DateTimeFormat(document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en', { dateStyle: 'medium' }).format(state.revisitAt);
+        time.textContent = new Intl.DateTimeFormat(['fr', 'es'].includes(document.documentElement.dataset.uiLang ?? '') ? document.documentElement.dataset.uiLang! : 'en', { dateStyle: 'medium' }).format(state.revisitAt);
         date.append(' ', time); item.append(date);
       }
       fragment.append(item);
@@ -372,7 +372,7 @@ import { RAPID_DURATIONS, RAPID_THEMES } from '../lib/rapid-fire';
   });
   // Interface language changes only the placeholder, never the chosen practice language.
   function syncPlaceholder() {
-    const lang = document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en';
+    const lang = ['fr', 'es'].includes(document.documentElement.dataset.uiLang ?? '') ? document.documentElement.dataset.uiLang! : 'en';
     root.querySelectorAll<HTMLOptionElement>('option[data-en]').forEach(option => { option.textContent = option.dataset[lang]!; });
     renderReview();
   }

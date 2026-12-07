@@ -20,6 +20,8 @@ import Icon from './Icon.astro';
     <button type="button" lang="fr" aria-label="Français" data-ui-lang-choice="fr" aria-pressed="false">FR</button>
     <span aria-hidden="true">/</span>
     <button type="button" lang="en" aria-label="English" data-ui-lang-choice="en" aria-pressed="true">EN</button>
+    <span aria-hidden="true">/</span>
+    <button type="button" lang="es" aria-label="Español" data-ui-lang-choice="es" aria-pressed="false">ES</button>
   </div>
   </div>
 </header>
@@ -88,13 +90,15 @@ import Icon from './Icon.astro';
 <style>
   .site-header {
     display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
     align-items: center;
     justify-content: space-between;
     padding: 12px 0 8px;
     border-bottom: 1px solid var(--ink);
   }
 
-  .header-controls { display: flex; align-items: center; gap: 20px; }
+  .header-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; align-items: center; gap: 20px; }
   #theme-toggle { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px; }
   #theme-toggle > span:not(.sr-only) { display: flex; align-items: center; min-height: 32px; color: var(--muted); border-bottom: 1px solid transparent; }
   :global([data-theme='light']) #theme-toggle .theme-light,

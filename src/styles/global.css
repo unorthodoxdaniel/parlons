@@ -142,13 +142,13 @@ button[aria-disabled='true'] { color: var(--muted); cursor: default; }
 .text-action:not(.primary) { color: var(--muted); }
 .text-action:not(.primary):hover:not([aria-disabled='true']) { color: var(--ink); }
 
-/* Interface language. UI strings are rendered in both languages (see
+/* Interface language. UI strings are rendered in all three languages (see
    components/T.astro); the inline script in Layout.astro sets
    html[data-ui-lang] before first paint and these rules show one. Without
    JavaScript the English text is shown. */
-.ui[lang="fr"] { display: none; }
-[data-ui-lang="fr"] .ui[lang="fr"] { display: inline; }
-[data-ui-lang="fr"] .ui[lang="en"] { display: none; }
+.ui[lang="fr"], .ui[lang="es"] { display: none; }
+[data-ui-lang="fr"] .ui[lang="en"], [data-ui-lang="es"] .ui[lang="en"] { display: none; }
+[data-ui-lang="fr"] .ui[lang="fr"], [data-ui-lang="es"] .ui[lang="es"] { display: inline; }
 
 @media (max-width: 760px) {
   .site-shell { width: min(calc(100% - 32px), var(--site-width)); }

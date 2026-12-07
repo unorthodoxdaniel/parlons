@@ -80,5 +80,7 @@ test('practice-language choice wins over browser preferences and unsupported loc
   assert.equal(initialPracticeLanguage('fr',['en-US']), 'fr');
   assert.equal(initialPracticeLanguage(null,['fr-CA','en']), 'fr');
   assert.equal(initialPracticeLanguage('de',['de-DE','en-GB']), 'en');
-  assert.equal(initialPracticeLanguage(null,['es-ES']), '');
+  assert.equal(initialPracticeLanguage(null,['de-DE']), '');
+  assert.equal(initialPracticeLanguage(null,['es-MX','en-US']), 'es');
+  assert.equal(initialPracticeLanguage('es',['fr-FR']), 'es');
 });

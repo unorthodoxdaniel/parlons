@@ -1,0 +1,85 @@
+---
+import T from './T.astro';
+---
+<div id="prompt-likes" class="prompt-likes" hidden>
+  <div class="likes-row">
+    <button type="button" id="like-prompt" aria-pressed="false" disabled><T k="likePrompt" /></button>
+    <a id="like-sign-in" href="/auth/" hidden><T k="likeSignIn" /></a>
+    <span id="like-count" aria-live="polite" aria-atomic="true" hidden><span id="like-total"></span> <span id="like-singular" hidden><T k="likeSingular" /></span><span id="like-plural"><T k="likePlural" /></span></span>
+  </div>
+  <p id="like-error" role="status" hidden><T k="likeError" /> <button id="like-retry" type="button"><T k="retry" /></button></p>
+</div>
+<script>
+  import {authClient} from '../lib/auth-client';
+  import {LikeController, parseLikeSummary} from '../lib/likes';
+  import {t} from '../i18n/ui';
+  import {LIKE_RETURN_KEY} from '../lib/auth-return';
+  import {INTENT_KEY} from '../lib/practice-rules';
+  const $ = (id: string) => document.getElementById(id)!;
+  let promptId: number | null = null, userId: string | null = null;
+  let authVersion = 0;
+  const backend = {
+    async read(id: number) {
+      const {data, error} = await authClient.rpc('get_prompt_likes', {p_prompt_id: id});
+      if (error) throw error;
+      return parseLikeSummary(data);
+    },
+    async write(id: number, liked: boolean) {
+      const {data, error} = await authClient.rpc('set_prompt_like', {p_prompt_id: id, p_liked: liked});
+      if (error) throw error;
+      return parseLikeSummary(data);
+    },
+  };
+  const controller = new LikeController(backend, (state) => {
+    $('prompt-likes').hidden = state.promptId === null;
+    const button = $('like-prompt') as HTMLButtonElement;
+    button.hidden = !state.userId;
+    button.disabled = state.loading || state.saving || !state.summary;
+    button.setAttribute('aria-pressed', String(state.summary?.liked ?? false));
+    button.innerHTML = t(state.summary?.liked ? 'unlikePrompt' : 'likePrompt');
+    $('like-sign-in').hidden = !!state.userId;
+    $('like-count').hidden = !state.summary;
+    $('like-total').textContent = String(state.summary?.total ?? 0);
+    $('like-singular').hidden = state.summary?.total !== 1;
+    $('like-plural').hidden = state.summary?.total === 1;
+    $('like-error').hidden = !state.error;
+  });
+  document.addEventListener('parlons:prompt', (event) => {
+    const detail = (event as CustomEvent<{id: number | null}>).detail;
+    promptId = detail.id;
+    void controller.select(promptId, userId);
+  });
+  const initialPrompt = $('prompt-likes').dataset.promptId;
+  if (initialPrompt) { promptId = Number(initialPrompt); void controller.select(promptId,userId); }
+  $('like-prompt').addEventListener('click', () => void controller.toggle());
+  $('like-sign-in').addEventListener('click', (event) => {
+    if (promptId === null) { event.preventDefault(); return; }
+    try {
+      sessionStorage.setItem(LIKE_RETURN_KEY, JSON.stringify({promptId,expires:Date.now()+15*60_000}));
+      sessionStorage.removeItem(INTENT_KEY);
+    } catch { event.preventDefault(); $('like-error').hidden=false; }
+  });
+  $('like-retry').addEventListener('click', () => {
+    if (controller.state.summary && userId) void controller.toggle();
+    else void controller.select(promptId, userId, true);
+  });
+  {
+    async function refreshUser() {
+      const version = ++authVersion;
+      const {data, error} = await authClient.auth.getUser();
+      if (version !== authVersion) return;
+      userId = error ? null : data.user?.id ?? null;
+      await controller.select(promptId, userId, true);
+    }
+    authClient.auth.onAuthStateChange(() => { ++authVersion; userId = null; void controller.select(promptId, null, true); setTimeout(() => void refreshUser(), 0); });
+    void refreshUser();
+  }
+</script>
+<style>
+  .prompt-likes { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+  .likes-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 24px; }
+  button, a { display: inline-flex; align-items: center; min-height: 44px; border: 0; border-radius: 0; padding: 8px 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  button[aria-pressed='true'] { font-weight: 700; }
+  button:disabled { cursor: default; opacity: .65; }
+  p { margin: 0; }
+</style>

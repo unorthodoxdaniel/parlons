@@ -1,5 +1,6 @@
 ---
 import T from './T.astro';
+import PromptLikes from './PromptLikes.astro';
 import Icon from './Icon.astro';
 import { ui } from '../i18n/ui';
 import {
@@ -26,7 +27,7 @@ import {
         <label for="practice-language" class="eyebrow"><T k="practiceLanguage" /></label>
         <div class="select">
           <select id="practice-language" data-setting="practiceLang" autocomplete="off">
-            <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage}>{ui.en.chooseLanguage}</option>
+            <option value="" data-en={ui.en.chooseLanguage} data-fr={ui.fr.chooseLanguage} data-es={ui.es.chooseLanguage}>{ui.en.chooseLanguage}</option>
             {PRACTICE_LANGUAGES.map((option) => (
               <option value={option.value} lang={option.value}>{option.label}</option>
             ))}
@@ -38,7 +39,7 @@ import {
         <label for="theme" class="eyebrow"><T k="theme" /></label>
         <div class="select">
           <select id="theme" data-setting="theme" autocomplete="off">
-            <option value={RANDOM_THEME} data-en={ui.en.themeRandom} data-fr={ui.fr.themeRandom} selected>{ui.en.themeRandom}</option>
+            <option value={RANDOM_THEME} data-en={ui.en.themeRandom} data-fr={ui.fr.themeRandom} data-es={ui.es.themeRandom} selected>{ui.en.themeRandom}</option>
           </select>
         </div>
       </div>
@@ -48,7 +49,7 @@ import {
         <div class="select">
           <select id="preparation" data-setting="preparationSeconds" autocomplete="off">
             {PREPARATION_SECONDS.map((seconds) => (
-              <option value={seconds} selected={seconds === DEFAULTS.preparationSeconds} data-en={seconds === 0 ? ui.en.spontaneous : undefined} data-fr={seconds === 0 ? ui.fr.spontaneous : undefined}>
+              <option value={seconds} selected={seconds === DEFAULTS.preparationSeconds} data-en={seconds === 0 ? ui.en.spontaneous : undefined} data-fr={seconds === 0 ? ui.fr.spontaneous : undefined} data-es={seconds === 0 ? ui.es.spontaneous : undefined}>
                 {seconds === 0 ? ui.en.spontaneous : formatDuration(seconds)}
               </option>
             ))}
@@ -78,6 +79,8 @@ import {
       <p id="prompt-text" class="prompt-text" hidden></p>
       <p id="stage-note" class="stage-note"><T k="loading" /></p>
     </div>
+
+    <PromptLikes />
 
     <div class="actions">
       <button type="button" id="retry" class="text-action primary" hidden><T k="retry" /></button>
@@ -109,6 +112,8 @@ import {
 <script>
   import {authClient} from '../lib/auth-client';
   import { isMissingModeColumn } from '../lib/prompt-mode';
+  import {LIKE_RETURN_KEY} from '../lib/auth-return';
+  import {PRACTICE_SETTINGS_KEY, parsePracticeSettings, savePracticeSettings} from '../lib/practice-settings';
   import {hidePrompt, hiddenPromptIds} from '../lib/practice-data';
   import {INTENT_KEY, parseIntent, spokenMilliseconds, replaySettings, validSessionId} from '../lib/practice-rules';
   import { SessionSound } from '../lib/sound';
@@ -117,7 +122,6 @@ import {
   import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from 'astro:env/client';
   import { bilingual, t, themeName, type UiKey } from '../i18n/ui';
   import {
-    DEFAULTS,
     RANDOM_THEME,
     eligiblePrompts,
     initialPracticeLanguage,
@@ -223,13 +227,15 @@ import {
   const themeSelect = $<HTMLSelectElement>('theme');
 
   function uiLang() {
-    return document.documentElement.dataset.uiLang === 'fr' ? 'fr' : 'en';
+    const lang = document.documentElement.dataset.uiLang;
+    return lang === 'fr' || lang === 'es' ? lang : 'en';
   }
 
   const practiceStorageKey='parlons:practice-lang';
   let savedPracticeLanguage: string | null=null;
   try {savedPracticeLanguage=localStorage.getItem(practiceStorageKey);}catch{}
-  // Durations stay in memory; the explicit practice-language choice persists.
+  let savedSettings=parsePracticeSettings(null);
+  try {savedSettings=parsePracticeSettings(localStorage.getItem(PRACTICE_SETTINGS_KEY));}catch{}
 
   const state = {
     load: 'loading' as 'loading' | 'ready' | 'error',
@@ -238,9 +244,9 @@ import {
     // Browser fallback is independent of the interface-language switch.
     practiceLang: initialPracticeLanguage(savedPracticeLanguage, navigator.languages?.length ? navigator.languages : [navigator.language]),
 
-    theme: DEFAULTS.theme,
-    preparationSeconds: DEFAULTS.preparationSeconds,
-    speakingSeconds: DEFAULTS.speakingSeconds,
+    theme: savedSettings.theme,
+    preparationSeconds: savedSettings.preparationSeconds,
+    speakingSeconds: savedSettings.speakingSeconds,
     prompt: null as Prompt | null,
     cleared: false, // the last prompt was dropped because settings changed
     spinning: false,
@@ -248,7 +254,7 @@ import {
 
   const entryParams=new URLSearchParams(location.search);
   let settingsRevision=0;
-  let automaticDrawPending=!entryParams.has('practice') && entryParams.get('restore')!=='hide';
+  let automaticDrawPending=!entryParams.has('practice') && !['hide','like'].includes(entryParams.get('restore')??'');
   let userId: string | null = null;
   let accountVersion = 0;
   let preferences: 'loading' | 'ready' | 'error' = 'loading';
@@ -326,13 +332,25 @@ import {
   });
   $('hide-sign-in').addEventListener('click',(event)=>{
     if(!state.prompt)return;
-    try{sessionStorage.setItem(INTENT_KEY,JSON.stringify({promptId:state.prompt.id,expires:Date.now()+15*60_000}));}
+    try{sessionStorage.setItem(INTENT_KEY,JSON.stringify({promptId:state.prompt.id,expires:Date.now()+15*60_000}));sessionStorage.removeItem(LIKE_RETURN_KEY);}
     catch{event.preventDefault();privateStatus('hideError');}
   });
   async function restoreIntent() {
     await restoreHistory();
-    if(!userId || state.load!=='ready')return;
+    if(state.load!=='ready' || preferences!=='ready')return;
     const params=new URLSearchParams(location.search);
+    if(params.get('restore')==='like'){
+      let intent=null;
+      try{intent=parseIntent(sessionStorage.getItem(LIKE_RETURN_KEY));sessionStorage.removeItem(LIKE_RETURN_KEY);}catch{}
+      history.replaceState(null,'','/');
+      const prompt=intent?state.prompts.find(p=>p.id===intent.promptId):null;
+      if(!prompt){automaticDrawPending=true;return;}
+      state.practiceLang=prompt.lang;practiceSelect.value=prompt.lang;
+      state.theme=prompt.theme;renderThemeOptions();
+      state.prompt=prompt;state.cleared=false;automaticDrawPending=false;
+      render();reservePromptSpace([prompt]);heading.focus();return;
+    }
+    if(!userId)return;
     if(params.get('restore')!=='hide')return;
     history.replaceState(null,'','/');
     let intent=null;
@@ -422,7 +440,7 @@ import {
 
   // --- Controls -----------------------------------------------------------
 
-  // <option> can't hold markup, so translated options carry data-en / data-fr
+  // <option> can't hold markup, so translated options carry data-en / data-fr / data-es
   // and are relabelled whenever the interface language changes.
   function labelOptions() {
     const lang = uiLang();
@@ -433,12 +451,15 @@ import {
 
   function renderThemeOptions() {
     themeSelect.querySelectorAll('[data-db-theme]').forEach((el) => el.remove());
-    for (const theme of state.themes) {
+    const available=state.themes.filter(theme=>!state.practiceLang || state.prompts.some(p=>p.lang===state.practiceLang && p.theme===theme.key));
+    if(state.theme!==RANDOM_THEME && !available.some(theme=>theme.key===state.theme))state.theme=RANDOM_THEME;
+    for (const theme of available) {
       const names = themeName(theme.key, theme.name);
       const option = new Option(names.en, theme.key);
       option.dataset.dbTheme = '';
       option.dataset.en = names.en;
       option.dataset.fr = names.fr;
+      option.dataset.es = names.es;
       themeSelect.append(option);
     }
     themeSelect.value = state.theme;
@@ -456,6 +477,8 @@ import {
 
   const practiceSelect = $<HTMLSelectElement>('practice-language');
   practiceSelect.value = state.practiceLang;
+  $<HTMLSelectElement>('preparation').value=String(state.preparationSeconds);
+  $<HTMLSelectElement>('speaking').value=String(state.speakingSeconds);
 
   document.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach((select) => {
     select.addEventListener('change', () => {
@@ -467,7 +490,11 @@ import {
       } else if (setting === 'theme') state.theme = select.value;
       else state[setting] = Number(select.value);
       stageBody.style.minHeight = '';
+      if(setting==='practiceLang')renderThemeOptions();
       dropMismatchedPrompt();
+      // Save explicit dropdown choices only. Replays/restored prompts do not
+      // silently replace the user's defaults, and storage failures are harmless.
+      try {savePracticeSettings(localStorage,state);}catch{}
       if(setting==='practiceLang'||setting==='theme'){$('hide-invite').hidden=true;privateStatus(null);}
       settingsRevision++;automaticDrawPending=true;
       render();drawInitialPrompt();
@@ -511,10 +538,19 @@ import {
     const hints = $('shortcut-hints');
     const hintsHeight = getComputedStyle(hints).display === 'none' ? 0
       : hints.getBoundingClientRect().height + parseFloat(getComputedStyle(hints).marginTop);
+    const likesMeasure=$('prompt-likes').cloneNode(true) as HTMLElement;
+    likesMeasure.hidden=false;likesMeasure.setAttribute('aria-hidden','true');
+    likesMeasure.querySelector<HTMLElement>('#like-count')!.hidden=false;
+    likesMeasure.querySelector<HTMLElement>('#like-total')!.textContent='100';
+    likesMeasure.removeAttribute('id');likesMeasure.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    Object.assign(likesMeasure.style,{position:'fixed',left:'-10000px',visibility:'hidden',width:`${stageBody.getBoundingClientRect().width}px`});
+    stageBody.parentElement!.append(likesMeasure);
+    const likesHeight=likesMeasure.getBoundingClientRect().height+parseFloat(getComputedStyle(likesMeasure).marginTop);
+    likesMeasure.remove();
     const footer = document.querySelector<HTMLElement>('footer')!;
     const below = actions.getBoundingClientRect().height + parseFloat(getComputedStyle(actions).marginTop)
       + account.getBoundingClientRect().height + parseFloat(getComputedStyle(account).marginTop)
-      + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
+      + likesHeight + hintsHeight + parseFloat(getComputedStyle(panel).paddingBottom) + footer.getBoundingClientRect().height;
     const available = Math.max(0, window.innerHeight - (stageBody.getBoundingClientRect().top + window.scrollY) - below - 2);
     const measure = stageBody.cloneNode(true) as HTMLElement;
     measure.removeAttribute('id');measure.removeAttribute('role');measure.removeAttribute('aria-live');
@@ -653,6 +689,9 @@ import {
   }
 
   function render() {
+    const likePromptId = state.spinning ? null : state.prompt?.id ?? null;
+    document.getElementById('prompt-likes')!.dataset.promptId = likePromptId === null ? '' : String(likePromptId);
+    document.dispatchEvent(new CustomEvent('parlons:prompt', {detail:{id:likePromptId}}));
     $('prompt-new').hidden = state.spinning || !state.prompt || !isNewPrompt(state.prompt.createdAt);
     $('shortcut-hints').hidden = phase !== 'home';
     const active = phase !== 'home';

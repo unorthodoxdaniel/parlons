@@ -66,13 +66,18 @@ do $$ begin
   raise exception 'French practice language must exist before seeding Rapid Fire';
  end if;
 end $$;
-with bank as (
+create temporary table rapid_fire_release on commit drop as
  select * from jsonb_to_recordset($rapid_bank${json.dumps(seed, ensure_ascii=False, indent=2)}$rapid_bank$::jsonb)
- as question(theme_key text, text text, difficulty text)
-)
+ as question(theme_key text, text text, difficulty text);
+do $$ begin
+ if (select count(*) from rapid_fire_release) <> 500 or
+    (select count(distinct text) from rapid_fire_release) <> 500 then
+  raise exception 'Rapid Fire release must contain exactly 500 distinct questions';
+ end if;
+end $$;
 insert into public.prompts (text, language_id, theme_id, mode, difficulty)
 select bank.text, language.id, theme.id, 'rapid_fire', bank.difficulty
-from bank
+from rapid_fire_release bank
 join public.languages language on language.code = 'fr'
 join public.themes theme on theme.key = bank.theme_key
 where not exists (
@@ -80,6 +85,17 @@ where not exists (
  where existing.language_id = language.id and existing.mode = 'rapid_fire'
  and existing.text = bank.text
 );
+do $$ begin
+ if exists (
+  select bank.text from rapid_fire_release bank
+  left join public.languages practice_language on practice_language.code = 'fr'
+  left join public.themes theme on theme.key = bank.theme_key
+  left join public.prompts prompt on prompt.language_id = practice_language.id
+   and prompt.theme_id = theme.id and prompt.mode = 'rapid_fire'
+   and prompt.text = bank.text and prompt.difficulty = bank.difficulty
+  group by bank.text having count(prompt.id) <> 1
+ ) then raise exception 'Rapid Fire release readback failed'; end if;
+end $$;
 commit;
 '''
 (root / 'supabase/migrations/20261207171000_seed_french_rapid_fire.sql').write_text(sql)

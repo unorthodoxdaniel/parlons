@@ -4,7 +4,7 @@ import { ui } from '../i18n/ui';
 interface Props { active: 'speaking' | 'rapid_fire' }
 const { active } = Astro.props;
 ---
-<nav class="practice-nav" aria-label={`${ui.en.practiceNavigation} / ${ui.fr.practiceNavigation}`}>
+<nav class="practice-nav" aria-label={`${ui.en.practiceNavigation} / ${ui.fr.practiceNavigation} / ${ui.es.practiceNavigation}`}>
   <a href="/" aria-current={active === 'speaking' ? 'page' : undefined}><T k="modeSpeaking" /></a>
   <a href="/rapid-fire/" aria-current={active === 'rapid_fire' ? 'page' : undefined}><T k="modeRapid" /></a>
 </nav>

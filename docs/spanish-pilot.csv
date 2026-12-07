@@ -1,0 +1,21 @@
+draft_id,source_prompt_id,idea_key,theme_key,text
+UR01,1095,prompt-1094,city-life,¿Preferiría tener poco espacio en un piso con todo a mano o vivir en una casa amplia lejos de todo?
+UR04,1101,prompt-1100,city-life,Una ciudad prohíbe los coches en el centro sin mejorar el transporte desde las afueras. ¿A quién le toca adaptarse?
+IN03,1340,prompt-1339,migration-belonging,Su país de acogida le ofrece oportunidades que antes no tenía. ¿Eso significa que debería evitar criticarlo?
+IN07,1348,prompt-1347,migration-belonging,¿Cuándo deja de pedirse integración y empieza a exigirse asimilación cultural?
+DE06,1306,prompt-1305,migration-belonging,Su acento se nota cada vez menos y su familia dice que está cambiando. ¿Lo vive como un avance o como una pérdida?
+DE11,1316,prompt-1315,migration-belonging,¿Se siente la misma persona en todos los idiomas que habla?
+AM02,1001,prompt-1000,ambition,¿Se puede tener ambición y querer una vida tranquila?
+PR06,1607,prompt-1606,work,"Su versatilidad le trae cada vez más tareas, pero nunca un aumento de sueldo. ¿Sigue siendo una ventaja?"
+RE13,1238,prompt-1237,films-series,"Una película retrata fielmente las dificultades de su comunidad, pero nunca sus alegrías. ¿Le parece una representación justa?"
+SO15,1481,prompt-1480,sleep-rest,"Su reloj indica que ha dormido mal, pero usted se sentía descansado. ¿En qué impresión confía?"
+TE17,1560,prompt-1559,time-availability,"Dejan de interrumpirle, pero descubre que se toman decisiones sin usted. ¿Sigue disfrutando de la tranquilidad?"
+AT19,1087,prompt-1086,attention-information,Sus publicaciones más matizadas pasan desapercibidas; sus opiniones tajantes generan reacciones. ¿Podría eso cambiar lo que piensa?
+VP06,1426,prompt-1425,privacy,"Borra sus fotos de pareja tras una ruptura, pero su expareja las mantiene en internet. ¿Quién decide sobre un recuerdo compartido?"
+JU03,1177,prompt-1176,fairness,"Por una vez, una norma injusta le beneficia. ¿La cuestionaría antes de aprovecharla?"
+CH02,1278,prompt-1277,luck-merit,Un encuentro casual le cambia la vida. ¿Qué consejo podría dar honestamente a alguien que quiera seguir sus pasos?
+OB06,1410,prompt-1409,possessions,Encuentra cartas antiguas en un mueble comprado de segunda mano. ¿Le pertenecen tanto como el mueble?
+SP04,1508,prompt-1507,sport-competition,"Un jugador respeta todas las reglas, pero para ganar vuelve aburrido el partido. ¿Ha jugado bien?"
+EX02,1159,prompt-1158,expertise,Una persona experta reconoce que no sabe responder a su pregunta. ¿Eso aumenta o reduce su confianza?
+RI08,1451,prompt-1450,rituals-celebrations,Su cumpleaños se convierte cada año en una obligación de estar feliz. ¿Cambiaría los planes o dejaría de celebrarlo?
+AN02,1041,prompt-1040,animals,Su gato pasa más tiempo en casa del vecino que en la suya. ¿De quién siente que es?
