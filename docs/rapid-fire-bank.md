@@ -1,6 +1,6 @@
 # Rapid Fire: 500 French questions
 
-Working bank · 7 December 2026. Includes the reviewed 50-question pilot. Not yet published to Supabase.
+Published bank · 7 December 2026. Includes the reviewed 50-question pilot. See [release record](rapid-fire-release.md).
 
 Canonical source: `src/data/rapid-fire-fr.json`. Run `python3 scripts/generate-rapid-fire-bank.py` after editing it to update the CSV, this review and the seed migration.
 
@@ -558,4 +558,4 @@ Compared normalized wording and lexical nearest matches against the saved 7 Dece
 
 ## Release
 
-Apply the mode migration before the seed migration. The seed adds the broad theme records where needed and inserts French Rapid Fire rows only; it does not change existing speaking prompts. English expansion is separate. The full French bank is available in the development preview; production still reads public content from Supabase. No remote migration or deployment has been run.
+Apply the mode migration before the seed migration. The seed adds the broad theme records where needed and inserts French Rapid Fire rows only; it does not change existing speaking prompts. English expansion is separate. The full French bank is available in the development preview; production still reads public content from Supabase. Published on 7 December 2026; see the release record for migration and readback evidence. Preserve applied seed migrations; future publications require a new migration.

@@ -82,5 +82,4 @@ Private practice: [tutorial](docs/private-practice.md), [backlog](docs/backlog.m
 
 The new `/rapid-fire/` mode, development bank preview, theme filters and end-of-round
 question choices are documented in [Rapid Fire](docs/rapid-fire.md). Review all
-500 French questions in [the bank review](docs/rapid-fire-bank.md). Mode and seed
-migrations are prepared; see the documented release order before deployment.
+500 French questions in [the bank review](docs/rapid-fire-bank.md). Published 7 December 2026; see [the release record](docs/rapid-fire-release.md) for migration and verification evidence.

@@ -29,7 +29,7 @@ assert all(len(row['text'].split()) <= 18 for row in rows)
 with (root / 'docs/rapid-fire-bank.csv').open('w', newline='') as output:
  writer = csv.DictWriter(output, fieldnames=rows[0].keys()); writer.writeheader(); writer.writerows(rows)
 lines = ['# Rapid Fire: 500 French questions', '',
- 'Working bank · 7 December 2026. Includes the reviewed 50-question pilot. Not yet published to Supabase.', '',
+ 'Published bank · 7 December 2026. Includes the reviewed 50-question pilot. See [release record](rapid-fire-release.md).', '',
  'Canonical source: `src/data/rapid-fire-fr.json`. Run `python3 scripts/generate-rapid-fire-bank.py` after editing it to update the CSV, this review and the seed migration.', '',
  '## Editorial direction', '',
  'Short opinions, tastes, judgments, small disagreements and playful choices. A sentence or two should reveal personality or invite a reaction. Keep some lighter questions for pace. Difficulty describes response demand, not CEFR level; the labels remain provisional until practice review. All durations use the same bank.', '',
@@ -51,7 +51,7 @@ lines += ['', '## Related ideas retained', '']
 for row in rows:
  if row['overlap_note']: lines.append(f'- **{row["draft_id"]}:** {row["overlap_note"]}')
 lines += ['', '## Release', '',
- 'Apply the mode migration before the seed migration. The seed adds the broad theme records where needed and inserts French Rapid Fire rows only; it does not change existing speaking prompts. English expansion is separate. The full French bank is available in the development preview; production still reads public content from Supabase. No remote migration or deployment has been run.', '']
+ 'Apply the mode migration before the seed migration. The seed adds the broad theme records where needed and inserts French Rapid Fire rows only; it does not change existing speaking prompts. English expansion is separate. The full French bank is available in the development preview; production still reads public content from Supabase. Published on 7 December 2026; see the release record for migration and readback evidence. Preserve applied seed migrations; future publications require a new migration.', '']
 (root / 'docs/rapid-fire-bank.md').write_text('\n'.join(lines))
 seed = [{key: row[key] for key in ('theme_key', 'text', 'difficulty')} for row in rows]
 theme_values = ',\n'.join("  ('" + key + "', '" + names[0] + "')" for key, names in themes.items())
@@ -98,5 +98,8 @@ do $$ begin
 end $$;
 commit;
 '''
-(root / 'supabase/migrations/20261207171000_seed_french_rapid_fire.sql').write_text(sql)
-print('Generated 500-question review, CSV and unapplied SQL seed. Longest:',max(len(row['text'].split()) for row in rows),'words.')
+seed_path = root / 'supabase/migrations/20261207171000_seed_french_rapid_fire.sql'
+if (root / 'docs/rapid-fire-release.md').exists() and seed_path.exists() and seed_path.read_text() != sql:
+ raise RuntimeError('The seed is already published. Preserve it and create a new content migration.')
+seed_path.write_text(sql)
+print('Generated 500-question review, CSV and SQL seed (preserving published history). Longest:',max(len(row['text'].split()) for row in rows),'words.')

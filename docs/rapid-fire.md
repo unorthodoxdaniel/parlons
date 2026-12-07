@@ -69,7 +69,7 @@ access stay in place. An index supports reads by mode and language.
    built-in aggregate-name resolution), allowing deployment
    of the additive schema and application in either order.
 
-No remote migration, seed or deployment is performed by this implementation.
+Published 7 December 2026. See [release record](rapid-fire-release.md) for the applied migrations, production readback and deployment details.
 A suggested editorial target is 500 distinct reviewed questions per supported
 language. Audit near duplicates and balance topics and response demand. Avoid
 questions which invite a bare yes/no, long reading, specialist knowledge or
@@ -96,12 +96,11 @@ background overshoot. Run `npm run build` after implementation changes.
 Canonical content: `src/data/rapid-fire-fr.json`. The original revised 50-question
 pilot is preserved in place. Run `python3 scripts/generate-rapid-fire-bank.py` to
 validate and regenerate `docs/rapid-fire-bank.csv`, the readable bank review and
-the unapplied seed migration. The generator enforces 500 unique normalized texts,
+the seed migration. The published seed is protected against changes; future content releases need a new migration. The generator enforces 500 unique normalized texts,
 six themes, French language, short wording, and the 200/200/100 difficulty mix.
 
 Feedback selection tests cover hidden exclusion during replay, seven-day expiry,
 one-time return through recent history, independent likes, undo and malformed
 storage. Browser verification covered the round list, skipped markers, all three
 actions, persistence after reload, undo, language/theme independence and 375px
-layout. Database migrations are prepared but have not been applied or executed
-against a local PostgreSQL instance.
+layout. Both release migrations passed disposable PostgreSQL checks and were applied to production; all 500 additions and 1,550 original rows were verified by public readback.
