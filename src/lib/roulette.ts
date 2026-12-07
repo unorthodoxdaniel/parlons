@@ -39,6 +39,7 @@ export interface Choice<T> {
 export const PRACTICE_LANGUAGES: Choice<string>[] = [
   { value: 'fr', label: 'Français' },
   { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
 ];
 
 // Durations are in seconds. 0 preparation means spontaneous (see PreparationOption).
@@ -110,10 +111,10 @@ export function buildSession(
 
 /** Explicit practice choice wins; otherwise try supported browser preferences. */
 export function initialPracticeLanguage(saved: string | null, languages: readonly string[]): string {
-  if (saved === 'fr' || saved === 'en') return saved;
+  if (PRACTICE_LANGUAGES.some(language => language.value === saved)) return saved!;
   for (const language of languages) {
     const code = language.toLowerCase().split('-')[0];
-    if (code === 'fr' || code === 'en') return code;
+    if (PRACTICE_LANGUAGES.some(language => language.value === code)) return code;
   }
   return '';
 }

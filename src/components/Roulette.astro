@@ -1,5 +1,6 @@
 ---
 import T from './T.astro';
+import PromptLikes from './PromptLikes.astro';
 import Icon from './Icon.astro';
 import { ui } from '../i18n/ui';
 import {
@@ -79,6 +80,8 @@ import {
       <p id="stage-note" class="stage-note"><T k="loading" /></p>
     </div>
 
+    <PromptLikes />
+
     <div class="actions">
       <button type="button" id="retry" class="text-action primary" hidden><T k="retry" /></button>
       <button type="button" id="spin" class="text-action primary" aria-keyshortcuts="Space" aria-disabled="true"><T k="spin" /></button>
@@ -108,6 +111,8 @@ import {
 
 <script>
   import {authClient} from '../lib/auth-client';
+  import {PUBLIC_DRAFT_PREVIEW} from 'astro:env/client';
+  import {spanishPilotPrompts} from '../lib/spanish-pilot';
   import {hidePrompt, hiddenPromptIds} from '../lib/practice-data';
   import {INTENT_KEY, parseIntent, spokenMilliseconds, replaySettings, validSessionId} from '../lib/practice-rules';
   import { SessionSound } from '../lib/sound';
@@ -343,6 +348,7 @@ import {
     state.prompt=prompt;render();await hideSelected();heading.focus();
   }
   async function refreshAccount() {
+    if (PUBLIC_DRAFT_PREVIEW) { userId=null; hiddenIds=new Set(); preferences='ready'; render(); drawInitialPrompt(); return; }
     const version=++accountVersion;
     preferences='loading';render();
     try{
@@ -358,6 +364,7 @@ import {
     }catch{if(version===accountVersion){preferences='error';render();}}
   }
   authClient.auth.onAuthStateChange((event)=>{
+    if(PUBLIC_DRAFT_PREVIEW)return;
     if(event==='SIGNED_OUT'){
       ++accountVersion;userId=null;hiddenIds.clear();preferences='ready';sessionRecord=null;saveFailed=false;
       $('hide-invite').hidden=true;privateStatus(null);render();
@@ -371,6 +378,7 @@ import {
   const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
   async function readPrompts() {
+    if (PUBLIC_DRAFT_PREVIEW) return {data: spanishPilotPrompts.map(p => ({id:p.id,text:p.text,created_at:p.createdAt,languages:{code:p.lang},themes:{key:p.theme}})), error:null};
     const rows: { id: number; text: string; created_at: string | null; languages: { code: string } | null; themes: { key: string } | null }[] = [];
     // Supabase limits each response; page through stable ids so every prompt
     // remains eligible rather than silently sampling the first page only.
@@ -644,13 +652,16 @@ import {
   }
 
   function render() {
+    const likePromptId = state.spinning ? null : state.prompt?.id ?? null;
+    document.getElementById('prompt-likes')!.dataset.promptId = likePromptId === null ? '' : String(likePromptId);
+    document.dispatchEvent(new CustomEvent('parlons:prompt', {detail:{id:likePromptId}}));
     $('prompt-new').hidden = state.spinning || !state.prompt || !isNewPrompt(state.prompt.createdAt);
     $('shortcut-hints').hidden = phase !== 'home';
     const active = phase !== 'home';
     $('replay-retry').hidden=!replayFailed || restoringHistory;
     document.querySelectorAll<HTMLSelectElement>('select[data-setting]').forEach(select=>select.disabled=restoringHistory);
     const hideButton=$<HTMLButtonElement>('hide-prompt');
-    hideButton.hidden=!state.prompt || state.spinning || (phase!=='home' && phase!=='finished');
+    hideButton.hidden=PUBLIC_DRAFT_PREVIEW || !state.prompt || state.spinning || (phase!=='home' && phase!=='finished');
     hideButton.disabled=hiding || (!!state.prompt && hiddenIds.has(state.prompt.id));
     $('save-retry').hidden=!saveFailed || saving || phase!=='finished';
     $('history-invite').hidden=phase!=='finished' || !!userId;
