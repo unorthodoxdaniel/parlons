@@ -34,4 +34,13 @@ Published 7 December 2026 at https://parlons.nielparle.com.
 
 - Expand the Spanish bank beyond its 20-question starter set after further editorial review.
 - New prompt imports must create or join a `prompt_ideas` record and add each translation to `prompt_idea_members`; adjacent prompt IDs do not define translation pairs. The same account then contributes one like to the idea, whichever language version it uses.
-- Any future aggregate, popularity filter or liked-question library is separate product work.
+- Any future popularity filter is separate product work.
+
+## Practice library update — 7 December 2026
+
+- Published History / Likes tabs on Your practice, with keyboard navigation, paged liked questions and removal. Hidden prompts remain below the tabs.
+- Shared ideas appear once, preferring the independently saved practice language. English, French and Spanish interface strings are included.
+- Source: `b62746d` on `codex/release-likes-spanish`; pushed to the existing GitHub remote. No merge to main or database migration.
+- Cloudflare version: `f64cf4c7-ebf0-459b-bd98-39dad0f9cd74`, deployed with production variables preserved.
+- Build and all 37 tests passed. Targeted account-script smoke checks covered keyboard navigation, language independence, remove success/failure, empty state, owner-scoped writes and sign-out cleanup.
+- Production `/account/` returned HTTP 200 with both tabs and all three translations; both referenced script assets returned HTTP 200 and the account script contains the liked-question query. Actual signed-in production interaction remains unverified.
